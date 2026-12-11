@@ -50,6 +50,8 @@
 
 ## 公网验收
 
+2026-12-11 界面、题库与 README 更新已发布：[Pages 工作流](https://github.com/wushenghao666/soft-exam-ai/actions/runs/48740879433) build/deploy 成功，[自动化检查](https://github.com/wushenghao666/soft-exam-ai/actions/runs/48740825882)通过。此轮本地 65 项单元/集成、22 项桌面/手机浏览器测试和生产子路径检查均通过；公网脚本验证 HTTP 200、首页入口样式一致、6 路由刷新、案例两张表格、四道论文选题及论文内项目模板。公网截图已更新。以下保留首次发布记录。
+
 GitHub Actions build/deploy 均成功。独立真实 Chromium 浏览器取得首页 HTTP **200** 和正确标题，不是登录页或错误页。
 
 后续文档及开源入口更新再次执行本地 typecheck、lint、58 项单元/集成测试、16 项浏览器测试（23.5 秒）与子路径生产构建，均通过。本地 `dist/` 当前为 `/soft-exam-ai/` 子路径产物；根路径部署请清除 `VITE_BASE_PATH` 后重新构建。首轮远程 CI 也已成功。

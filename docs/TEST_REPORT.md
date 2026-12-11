@@ -17,6 +17,8 @@
 
 新增浏览器流程验证首页两个按钮样式一致、五项导航、帮助页开源链接、案例完整需求和两张表格、四道论文选题、模板标签切换保留状态与旧地址跳转。生产检查没有捕获页面、控制台或资源错误。此轮使用本地演示及模拟接口，沿用此前真实接口验收记录。
 
+GitHub 自动化检查及 Pages build/deploy 均成功：[Frontend verification](https://github.com/wushenghao666/soft-exam-ai/actions/runs/48740825882)、[Pages 发布](https://github.com/wushenghao666/soft-exam-ai/actions/runs/48740879433)。`scripts/verify-public.mjs` 已在真实公网地址执行，验证 HTTP 200、双尺寸、6 路由刷新、案例表格、四道论文和论文内模板，并更新桌面与手机首页截图。
+
 ## 环境
 
 - Windows / PowerShell，Node.js 24.12.0，npm 11.6.2，Git 2.52.0。
