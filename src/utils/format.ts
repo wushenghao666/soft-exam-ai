@@ -13,7 +13,7 @@ export function caseMarkdown(value: Case, withReference = false): string {
 }
 export function caseEvaluationMarkdown(value: CaseEvaluation): string {
   return (
-    `# 案例评价\n\n${value.notice}\n\nAI 模拟得分：${value.total}/${value.maxTotal}\n\n${value.summary}\n\n` +
+    `# 案例评价\n\nAI 模拟得分：${value.total}/${value.maxTotal}\n\n${value.summary}\n\n` +
     value.items
       .map(
         (q) =>
@@ -25,7 +25,7 @@ export function caseEvaluationMarkdown(value: CaseEvaluation): string {
 }
 export function essayEvaluationMarkdown(value: EssayEvaluation): string {
   return (
-    `# 论文评价\n\n${value.notice}\n\nAI 模拟得分：${value.total}/${value.maxTotal}\n\n${value.summary}\n\n` +
+    `# 论文评价\n\nAI 模拟得分：${value.total}/${value.maxTotal}\n\n${value.summary}\n\n` +
     value.dimensions
       .map(
         (d) =>

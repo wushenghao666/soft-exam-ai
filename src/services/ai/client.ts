@@ -160,7 +160,7 @@ export async function streamChat(
     if (error instanceof AIError || error instanceof OutputError) throw error;
     throw new AIError(
       'network',
-      '网络请求失败：可能是网络断开、CORS/CSP 限制、本地网络权限或重定向被拒绝。请检查服务商是否允许浏览器跨域；平台不会使用公共代理绕过限制。',
+      '网络请求失败：请检查网络连接、服务商的浏览器跨域 CORS 策略、站点 CSP 和本地网络访问权限。',
     );
   } finally {
     clearTimeout(timer);

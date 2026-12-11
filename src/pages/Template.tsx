@@ -35,16 +35,12 @@ export function TemplatePage() {
     ];
     const missing = fields
       .filter(([key]) => required.includes(key) && !s.template[key].trim())
-      .map(([, label]) => `${label}：尚未填写，生成论文时需补充或标记缺失`);
+      .map(([, label]) => `${label}：待补充`);
     const result: TemplateCheck = {
-      summary: `本地字段完整性检查：已填写 ${filled}/${fields.length} 个字段。不进行技术事实推断，也不是 AI 一致性审查。`,
+      summary: `本地字段完整性检查：已填写 ${filled}/${fields.length} 个字段。`,
       missing,
       contradictions: [],
-      suggestions: [
-        '确认项目材料已经授权并脱敏',
-        '真实项目仅填写已有事实，建议与已实施事项分开',
-        '没有测试指标时不自行设置提升比例',
-      ],
+      suggestions: ['确认项目材料已经授权并脱敏', '区分项目事实与优化建议', '补充已有测试指标及度量依据'],
     };
     s.setTemplateCheck(result);
   };
@@ -68,9 +64,7 @@ export function TemplatePage() {
           填入虚构示例
         </Button>
       </div>
-      <Notice tone="warn">
-        请勿填写个人敏感信息、账户数据、生产配置、内部接口密钥、未公开架构或未授权内部文档。仅使用已授权、脱敏材料；模拟项目必须明确标记。模板不会自动保存，刷新前请主动导出。
-      </Notice>
+      <Notice tone="warn">使用已授权、脱敏的项目材料，整理完成后可导出模板用于后续写作。</Notice>
       <div className="template-toolbar">
         <div className="tabs" role="tablist">
           {[
@@ -166,7 +160,7 @@ export function TemplatePage() {
               </div>
               <fieldset disabled={s.busy}>
                 {templateSections[step].fields.map(([key, label]) => (
-                  <Field label={label} key={key} hint="可留空；未提供的事实将标记待补充。">
+                  <Field label={label} key={key}>
                     <textarea
                       rows={key === 'name' || key === 'industry' || key === 'role' ? 2 : 3}
                       maxLength={10000}
@@ -175,7 +169,7 @@ export function TemplatePage() {
                         s.setTemplate({ ...s.template, [key]: e.target.value });
                         invalidate();
                       }}
-                      placeholder={`填写已有${label}，不涉及敏感信息`}
+                      placeholder={`填写项目${label}`}
                     />
                   </Field>
                 ))}
@@ -209,12 +203,12 @@ export function TemplatePage() {
                   maxLength={40000}
                   value={freeText}
                   onChange={(e) => setFreeText(e.target.value)}
-                  placeholder="粘贴已授权、脱敏材料；AI 将提取明确出现的事实，未提及字段留空。"
+                  placeholder="粘贴已授权、脱敏的项目材料。"
                 />
               </Field>
               <Notice tone="warn">
                 {s.demo
-                  ? '演示提取仅加载预置虚构模板，不分析本段文本。'
+                  ? '本地演示将加载示例项目模板。'
                   : '此操作会向所配置 AI 服务商发送自由文本。提取后请逐项核对事实。'}
               </Notice>
               <GenerateButton
@@ -246,7 +240,7 @@ export function TemplatePage() {
                 <CheckCircle2 size={27} />
               </div>
               <h3>先检查材料，再开始写作</h3>
-              <p>完整性并不等于必须填满所有字段。关键是：已有事实能否支撑论文题目，以及事实之间是否一致。</p>
+              <p>检查项目背景、技术方案和实施效果，让材料更好地支撑论文主题。</p>
             </div>
             <div className="action-row">
               <Button kind="secondary" disabled={s.busy} onClick={localCheck}>
@@ -264,14 +258,12 @@ export function TemplatePage() {
             {s.templateCheck ? (
               <CheckResult value={s.templateCheck} />
             ) : (
-              <Empty title="检查结果将在这里展示">
-                本地检查不发送数据；AI 检查会发送当前模板到你配置的服务商。
-              </Empty>
+              <Empty title="检查结果将在这里展示">本地检查字段完整性，AI 检查提供材料分析与优化建议。</Empty>
             )}
           </Panel>
           <div className="template-cta">
             <span className="eyebrow">FROM EXPERIENCE TO ESSAY</span>
-            <h3>围绕同一份项目事实，练习不同的论文主题。</h3>
+            <h3>复用项目经验，适配多种论文主题。</h3>
             <p>分析材料支撑性 → 生成提纲 → 参考写作 → 一致性复核</p>
             <Link className="button primary" to="/essay?tab=reference">
               按模板写参考论文 <ArrowRight size={15} />

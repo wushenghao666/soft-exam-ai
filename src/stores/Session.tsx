@@ -22,12 +22,13 @@ function useSessionState() {
   const [dark, setDark] = useState(false);
   const [config, setConfig] = useState<AIConfig>(defaultConfig);
   const [caseData, setCaseData] = useState<Case>();
-  const [caseSource, setCaseSource] = useState('用户题面 / AI 参考，非官方答案');
+  const [caseSource, setCaseSource] = useState('自主输入题目');
+  const [caseReferences, setCaseReferences] = useState<Record<string, Case['questions'][number]>>({});
   const [caseBank, setCaseBank] = useState<CaseEntry[]>([]);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [caseEvaluation, setCaseEvaluation] = useState<CaseEvaluation>();
   const [topic, setTopic] = useState<EssayTopic>();
-  const [topicSource, setTopicSource] = useState('用户题目，来源需自行核对');
+  const [topicSource, setTopicSource] = useState('自主输入题目');
   const [essayBank, setEssayBank] = useState<EssayEntry[]>([]);
   const [body, setBody] = useState('');
   const [abstract, setAbstract] = useState('');
@@ -69,11 +70,7 @@ function useSessionState() {
       });
       setUsage(result.usage);
       setStage(
-        result.repaired
-          ? '生成完成 · 已进行一次格式修复'
-          : demo
-            ? '本地演示加载完成 · 非在线 AI 结果'
-            : '在线生成完成',
+        result.repaired ? '生成完成 · 已进行一次格式修复' : demo ? '本地演示加载完成' : '在线生成完成',
       );
       return result.data;
     } catch (e) {
@@ -90,8 +87,8 @@ function useSessionState() {
     setConnection('');
     try {
       if (demo) {
-        setStage('演示模式无需联网');
-        setConnection('仅本地演示，不代表 API 连接成功');
+        setStage('本地演示检查完成');
+        setConnection('本地演示已就绪');
         return;
       }
       setStage('正在测试真实接口（会消耗少量 Token）');
@@ -125,6 +122,7 @@ function useSessionState() {
       return;
     updateDemo(next);
     setCaseEvaluation(undefined);
+    setCaseReferences({});
     setEssayEvaluation(undefined);
     setDraft(undefined);
     setTemplateCheck(undefined);
@@ -151,6 +149,8 @@ function useSessionState() {
     setAnswers,
     caseEvaluation,
     setCaseEvaluation,
+    caseReferences,
+    setCaseReferences,
     topic,
     setTopic,
     topicSource,

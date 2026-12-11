@@ -1,35 +1,28 @@
-# 交付材料索引
+# 项目材料
 
-项目根目录：`soft-exam-ai/`。所有用户 API Key 均不属于交付材料。
+项目根目录：`soft-exam-ai/`。本轮更新在本地运行，访问地址为 `http://127.0.0.1:5174/`。
 
-在线体验：https://wushenghao666.github.io/soft-exam-ai/ 。公开仓库：https://github.com/wushenghao666/soft-exam-ai 。
+| 材料             | 相对路径                                                                                          | 内容                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 前端源代码       | `src/`、`public/`                                                                                 | 案例、论文、项目模板、模型配置与帮助 |
+| 本地版本记录     | `.git/`                                                                                           | 项目提交与修改记录                   |
+| 项目介绍         | `README.md`                                                                                       | 功能、快速开始、模型配置与文档导航   |
+| 维护规范         | `LICENSE`、`CONTRIBUTING.md`、`SECURITY.md`、`AGENTS.md`、`CHANGELOG.md`                          | 协议、贡献、安全与开发规范           |
+| 生产构建         | `dist/`                                                                                           | `npm run build` 生成的静态网站       |
+| 部署与持续集成   | `.github/workflows/`、`vercel.json`、`netlify.toml`、`public/_headers`、`docs/nginx.conf.example` | 静态部署配置与质量检查               |
+| 使用手册         | `docs/USER_GUIDE.md`                                                                              | 选题弹窗、逐题作答、论文、模板与导出 |
+| 技术架构         | `docs/ARCHITECTURE.md`                                                                            | 分层、数据流、Prompt 与校验          |
+| 数据安全         | `docs/DATA_SECURITY.md`                                                                           | 会话状态、材料发送与导出             |
+| 部署说明         | `docs/DEPLOYMENT.md`                                                                              | 本地运行及静态平台部署               |
+| 创新成果材料     | `docs/INNOVATION.md`                                                                              | 背景、方案、创新点与预期价值         |
+| 页面截图         | `docs/screenshots/`                                                                               | 桌面、手机、深色、弹窗与训练流程     |
+| 视频分镜与解说词 | `docs/DEMO_SCRIPT.md`                                                                             | 新界面演示流程与操作路径             |
+| 演示视频安排     | `docs/demo/soft-exam-ai-demo.webm`                                                                | 最终验收确认后录制新版视频           |
+| 录制脚本         | `scripts/record-demo.mjs`                                                                         | 复现本地演示视频                     |
+| 自动化测试       | `tests/`、`e2e/`、`scripts/verify-build.mjs`                                                      | 单元、集成、浏览器与生产构建检查     |
+| 本轮测试记录     | `docs/TEST_REPORT.md`                                                                             | 实际执行的本地验收结果               |
+| 历史接口测试记录 | `docs/LIVE_VERIFICATION.md`                                                                       | 此前真实接口与公开版本的历史检查     |
+| 实施清单         | `docs/IMPLEMENTATION.md`                                                                          | 功能与交付状态                       |
+| 内容来源         | `docs/SOURCES.md`                                                                                 | 用户提供题目、原创演示与服务商参考   |
 
-| 交付项                            | 相对路径                                                                    | 说明                                             |
-| --------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------ |
-| 完整前端源码                      | `src/`、`public/`                                                           | 案例、论文、模板、模型配置及帮助                 |
-| 本地 Git 仓库                     | `.git/`                                                                     | 分阶段提交；不随 GitHub 文件列表展示             |
-| 开源入口说明                      | `README.md`                                                                 | 项目介绍、安装、功能、安全与文档导航             |
-| 许可证与维护规范                  | `LICENSE`、`CONTRIBUTING.md`、`SECURITY.md`、`AGENTS.md`、`CHANGELOG.md`    | MIT、贡献、安全政策、后续维护                    |
-| 生产静态产物                      | `dist/`                                                                     | 执行 `npm run build` 生成；不提交 Git            |
-| GitHub Pages 发布配置             | `.github/workflows/pages.yml`                                               | 手动运行，子路径构建、测试、部署                 |
-| 持续集成配置                      | `.github/workflows/ci.yml`                                                  | 自动质量检查                                     |
-| 其他静态部署配置                  | `vercel.json`、`netlify.toml`、`public/_headers`、`docs/nginx.conf.example` | 无后端、无部署 Key                               |
-| 用户使用手册                      | `docs/USER_GUIDE.md`                                                        | 模型配置、案例、论文、模板、导出                 |
-| 技术架构说明                      | `docs/ARCHITECTURE.md`                                                      | 分层、数据流、Prompt、结构化校验                 |
-| 数据安全说明                      | `docs/DATA_SECURITY.md`                                                     | 内存状态、第三方发送、脱敏要求                   |
-| 部署说明                          | `docs/DEPLOYMENT.md`                                                        | Pages 和其他静态平台                             |
-| 创新成果申报材料                  | `docs/INNOVATION.md`                                                        | 建设背景、创新点、预期效益、推广                 |
-| 页面演示截图                      | `docs/screenshots/`                                                         | 实际浏览器生成；不含真实 Key                     |
-| 演示脚本与解说词                  | `docs/DEMO_SCRIPT.md`                                                       | 分镜、操作路线、解说                             |
-| 演示视频                          | `docs/demo/soft-exam-ai-demo.webm`                                          | 3 分 56.84 秒，中文字幕，无音轨                  |
-| 视频录制脚本                      | `scripts/record-demo.mjs`                                                   | 可复现原创演示                                   |
-| 自动化测试源码                    | `tests/`、`e2e/`、`scripts/verify-build.mjs`                                | 单元、集成、浏览器、生产构建                     |
-| 本地验收结果                      | `docs/TEST_REPORT.md`                                                       | 单元/集成、桌面与移动浏览器测试及边界            |
-| 真实接口及公网验收                | `docs/LIVE_VERIFICATION.md`                                                 | Paratera 真实测试、公网访问与已知限制            |
-| 实施清单                          | `docs/IMPLEMENTATION.md`                                                    | 实施状态与未完成审批                             |
-| 内容与服务商来源                  | `docs/SOURCES.md`                                                           | 用户提供真题、原创演示及接口参考                 |
-| Git 传输受限时的官方 API 发布工具 | `scripts/publish-api.mjs`                                                   | 使用现有 gh 登录态，仅内存读取凭据，核对对象哈希 |
-
-`node_modules/`、`test-results/`、`playwright-report/` 是依赖或运行生成目录，不是源码交付必需部分。公开仓库不包含用户密钥、作答或项目模板历史。
-
-内置用户提供的一道案例、四道论文题，另有原创固定演示；支持用户导入有使用权限的题库。项目模板位于论文训练内。
+内置题面包含一道空气质量监测案例和四道论文题；原创演示材料位于 `src/fixtures/demo.ts`。项目模板入口为「论文训练 → 项目模板」。

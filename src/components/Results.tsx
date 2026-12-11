@@ -1,11 +1,10 @@
 import type { CaseEvaluation, EssayEvaluation, TemplateCheck, EssayDraft } from '../schemas';
-import { BulletList, ExportTools, Markdown, Notice } from './ui';
+import { BulletList, ExportTools, Markdown } from './ui';
 import { caseEvaluationMarkdown, essayEvaluationMarkdown } from '../utils/format';
 
 export function CaseResult({ value }: { value: CaseEvaluation }) {
   return (
     <>
-      <Notice tone="warn">{value.notice}</Notice>
       <div className="score-summary">
         <div>
           <span>AI 模拟评分</span>
@@ -31,17 +30,13 @@ export function CaseResult({ value }: { value: CaseEvaluation }) {
           <div className="result-content">
             <div className="points-grid">
               <BulletList title="已覆盖得分点" items={q.covered} tone="good" />
-              <BulletList title="未覆盖得分点" items={q.missing} tone="warning" />
+              <BulletList title="待补充得分点" items={q.missing} tone="warning" />
             </div>
-            <BulletList title="技术错误 / 不准确之处" items={q.errors} />
+            <BulletList title="技术问题" items={q.errors} />
             <BulletList title="扣分原因" items={q.deductions} />
             <h4>技术解释</h4>
             <p>{q.explanation}</p>
             <BulletList title="修改建议" items={q.suggestions} />
-            <details>
-              <summary>查看参考答案</summary>
-              <Markdown text={q.reference} />
-            </details>
           </div>
         </details>
       ))}
@@ -52,7 +47,6 @@ export function CaseResult({ value }: { value: CaseEvaluation }) {
 export function EssayResult({ value }: { value: EssayEvaluation }) {
   return (
     <>
-      <Notice tone="warn">{value.notice}</Notice>
       <div className="score-summary">
         <div>
           <span>AI 模拟评分</span>
@@ -112,7 +106,7 @@ export function CheckResult({ value }: { value: TemplateCheck }) {
       <p>{value.summary}</p>
       <BulletList title="需要补充" items={value.missing} tone="warning" />
       <BulletList title="明确矛盾" items={value.contradictions} />
-      <BulletList title="优化建议（不是已发生事实）" items={value.suggestions} />
+      <BulletList title="优化建议" items={value.suggestions} />
       <ExportTools
         text={`# 检查结果\n${value.summary}\n\n## 缺失\n${value.missing.join('\n')}\n\n## 矛盾\n${value.contradictions.join('\n')}\n\n## 建议\n${value.suggestions.join('\n')}`}
         name="材料检查"
@@ -137,7 +131,7 @@ export function DraftResult({ value }: { value: EssayDraft }) {
       <BulletList title="材料缺口" items={value.missing} tone="warning" />
       <ExportTools text={value.markdown} name="参考论文" />
       <Markdown text={value.markdown} />
-      <BulletList title="项目事实一致性复核（AI 结论，需人工核对）" items={value.consistency} />
+      <BulletList title="项目事实一致性复核" items={value.consistency} />
     </>
   );
 }

@@ -1,11 +1,13 @@
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-// 仅录制本地固定演示；不填写 Key、不模拟真实连接成功，不上传。
+// 使用全新浏览器上下文录制本地演示材料。
 const base = process.env.DEMO_URL || 'http://127.0.0.1:5174';
+const captionSeconds = Math.max(1, Math.min(30, Number(process.env.DEMO_HOLD_SECONDS) || 15));
 const directory = resolve('docs/demo');
 await mkdir(directory, { recursive: true });
+await mkdir(resolve('docs/screenshots'), { recursive: true });
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {});
 const context = await browser.newContext({
   viewport: { width: 1440, height: 1000 },
@@ -16,18 +18,21 @@ page.on('dialog', (dialog) => dialog.accept());
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const video = page.video();
-async function caption(title, detail, seconds) {
+let completed = false;
+async function caption(title, detail, seconds = captionSeconds) {
   console.log(title);
   await page.evaluate(
     ({ title, detail }) => {
       document.getElementById('recording-caption')?.remove();
       const box = document.createElement('div');
       box.id = 'recording-caption';
+      box.popover = 'manual';
       Object.assign(box.style, {
         position: 'fixed',
-        bottom: '0',
-        left: '0',
-        right: '0',
+        inset: 'auto 0 0',
+        width: '100%',
+        margin: '0',
+        border: '0',
         zIndex: '99999',
         background: '#113d34',
         color: 'white',
@@ -45,136 +50,121 @@ async function caption(title, detail, seconds) {
       body.style.fontSize = '17px';
       box.append(heading, body);
       document.body.append(box);
+      box.showPopover();
     },
     { title, detail },
   );
   await page.waitForTimeout(seconds * 1000);
   await page.evaluate(() => document.getElementById('recording-caption')?.remove());
 }
+async function confirmTopic() {
+  await page.getByRole('button', { name: '确认题目', exact: true }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+async function expandNavigation() {
+  const button = page.getByRole('button', { name: '展开导航栏' });
+  if (await button.count()) await button.click();
+}
 try {
   await page.goto(`${base}/#/`);
   await page.locator('main h1').waitFor();
-  await caption(
-    '智考领航 · SoftExam AI',
-    '软考案例与论文的轻量学习助手。案例分析与论文训练，围绕专业备考流程展开。',
-    16,
-  );
-  await caption(
-    '从实际备考痛点出发',
-    '案例答案难核对、论文反馈慢、已有项目难适配新主题。平台提供结构化学习流程。',
-    14,
-  );
+  await caption('智考领航 · SoftExam AI', '案例分析与论文训练并列，连接知识理解、作答反馈与项目经验。');
+  await caption('围绕实际备考需求', '核对案例答题要点，获取论文评价，将已有项目经验用于新的论文主题。');
+
   await page.getByRole('link', { name: '模型配置', exact: true }).click();
   await page.locator('main h1').waitFor();
-  await caption(
-    'BYOK · 自主选择模型',
-    '真实模式需填写自己的兼容 API、模型和 Key，确认数据风险后测试。视频不调用付费接口。',
-    17,
-  );
+  await caption('自主选择模型', '配置兼容 API、模型与密钥，确认材料发送后开展训练。本视频使用本地演示模式。');
   await page.getByLabel('API Base URL').scrollIntoViewIfNeeded();
-  await caption(
-    '内存状态与安全边界',
-    '不保存密钥；只使用公开、脱敏或获授权的学习材料。浏览器直连受服务商 CORS 策略限制。',
-    14,
-  );
+  await caption('轻量前端 · 即开即用', '浏览器直接连接所选服务商。题目、作答和项目模板可主动导出到本地。');
+
   await page.getByRole('link', { name: '案例分析', exact: true }).click();
-  await page.getByRole('button', { name: '填入所选题目', exact: true }).click();
+  await page.getByRole('radio', { name: /预置真题/ }).check();
+  await caption('一个弹窗，三种选题方式', 'AI出题、自主输入题目和预置真题，在同一个选题弹窗中确认。');
+  await confirmTopic();
   await page.getByRole('cell', { name: '可用性', exact: true }).waitFor();
+  await page.locator('.case-background').scrollIntoViewIfNeeded();
+  await caption('空气质量监测案例', '完整背景和十三项系统需求宽幅展示，小题采用单栏作答。');
+  await page.getByRole('button', { name: '收起导航栏' }).click();
+  await page.getByRole('button', { name: '下一小题' }).click();
+  await page.locator('.question-panel').scrollIntoViewIfNeeded();
   await caption(
-    '内置真题 · 直接进入练习',
-    '空气质量监测案例保留完整需求和表格；论文内置数据湖、AI 运维、幻觉应对与 RAG 四道题。',
-    10,
+    '左右切换，专注当前小题',
+    '当前显示第二小题，分析性能场景六要素。侧栏可完全收起，扩大阅读空间。',
   );
-  await page.getByRole('button', { name: '加载演示案例' }).click();
-  await page.getByRole('button', { name: '开始自主作答' }).waitFor();
-  await page.locator('main').scrollIntoViewIfNeeded();
+
+  await page.getByRole('button', { name: '更换题目' }).click();
+  await page.getByRole('radio', { name: /AI出题/ }).check();
+  await confirmTopic();
+  await page.getByRole('button', { name: '使用示例作答', exact: true }).click();
+  await page.getByLabel('问题 1 作答', { exact: true }).scrollIntoViewIfNeeded();
   await caption(
-    '案例模拟命题',
-    '真实模式可按知识点命题；当前仅加载原创固定模拟案例，答案默认折叠，鼓励先独立作答。',
-    16,
+    '知识点模拟命题与自主作答',
+    '按知识领域组织模拟题，填写当前小题答案。这里使用原创社区平台演示案例。',
   );
-  await page.getByRole('button', { name: '开始自主作答' }).click();
-  await page.getByRole('button', { name: '填入示例作答' }).click();
-  await page.getByLabel(/问题 1 作答/).scrollIntoViewIfNeeded();
-  await caption(
-    '自主作答 / 已授权题面',
-    '可手动输入小题与分值、导入文本或授权 JSON 题库。导入解析在本地，不自动调用 AI。',
-    14,
-  );
-  await page.getByRole('button', { name: '加载演示批改' }).click();
+  await page.getByRole('button', { name: '批改当前小题', exact: true }).click();
   await page.locator('.score-summary').waitFor();
   await page.locator('.score-summary').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/screenshots/case-grading.png', fullPage: true });
+  await caption('逐题评价与技术解释', '当前小题展示 AI 模拟评分、已覆盖与待补充得分点、技术解释和修改建议。');
+  await page.getByRole('button', { name: '生成当前小题参考答案', exact: true }).click();
+  await page.getByRole('heading', { name: '问题 1 · 参考答案', exact: true }).scrollIntoViewIfNeeded();
   await caption(
-    '逐题评价与技术解释',
-    '固定演示 18 / 25 分：展示得分点、遗漏、扣分原因和修改建议。非官方评分，不评价任意新答案。',
-    18,
+    '当前题的参考答案',
+    '一个生成入口对应当前小题，展示参考答案、评分要点与解析，便于核对答题思路。',
   );
-  await page.getByRole('tab', { name: '参考答案', exact: true }).click();
-  await page.getByRole('heading', { name: '参考答案与解析' }).scrollIntoViewIfNeeded();
-  await caption(
-    '参考答案不止结论',
-    '开放性答案应说明合理变式、技术原理与常见错误；信息不足要提示，不补造关键题目事实。',
-    12,
-  );
+
+  await expandNavigation();
   await page.getByRole('link', { name: '论文训练', exact: true }).click();
-  await page.getByRole('button', { name: '加载演示论文题' }).click();
-  await page.getByRole('button', { name: '开始自主写作', exact: true }).click();
-  await page.getByRole('button', { name: '填入示例论文', exact: true }).click();
-  await page.getByRole('button', { name: '加载演示论文评价' }).click();
+  await confirmTopic();
+  await page.getByRole('button', { name: '使用示例论文', exact: true }).click();
+  await page.getByRole('button', { name: '批改论文', exact: true }).click();
   await page.locator('.score-summary').waitFor();
   await page.locator('.score-summary').scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/screenshots/essay-grading.png', fullPage: true });
-  await caption(
-    '论文多维评价',
-    '结合原文评价切题性、技术论述、项目实践与结构，提供段落批注。此处是固定示例评价。',
-    18,
-  );
+  await caption('论文多维评价', '示例论文评价 59 / 75，结合原文分析切题性、技术论述、项目实践与重点段落。');
+
   await page.getByRole('tab', { name: '项目模板', exact: true }).click();
   await page.getByRole('button', { name: '填入虚构示例', exact: true }).click();
   await page.getByRole('button', { name: '本地完整性检查' }).click();
+  await page.getByRole('heading', { name: '项目模板', exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/screenshots/template-filled.png', fullPage: true });
   await caption(
-    '项目模板 · 复用你的项目经验',
-    '分组填写 34 个字段，明确材料真实性；支持自由文本提取、检查、JSON 与 Markdown 导出。',
-    17,
+    '项目模板属于论文训练',
+    '整理背景、职责、业务、技术与实施经验，支持三十四个字段、材料检查和导入导出。',
   );
   await page.getByRole('link', { name: '按模板写参考论文' }).click();
   await page.getByRole('button', { name: '生成论文提纲', exact: true }).click();
-  await page.getByRole('heading', { name: '演示论文提纲' }).waitFor();
+  await page.getByRole('heading', { name: '演示论文提纲' }).scrollIntoViewIfNeeded();
   await caption(
-    '先分析支撑性，再组织论文',
-    '结构化结果展示命题分析、材料匹配、信息缺口和提纲。演示只对应内置虚构项目。',
-    15,
+    '先分析材料，再组织提纲',
+    '依据论述要求匹配项目材料，识别需要补充的内容，组织论文结构和各部分写作重点。',
   );
-  await page.getByRole('button', { name: '生成完整参考论文', exact: true }).click();
+  await page.getByRole('button', { name: '生成参考论文', exact: true }).click();
   await page.getByText('原创演示参考论文，项目为虚构模拟。').waitFor();
-  await page.getByRole('heading', { name: '论软件架构演化及其应用' }).scrollIntoViewIfNeeded();
+  await page
+    .getByRole('heading', { name: '论软件架构演化及其应用', exact: true })
+    .last()
+    .scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/screenshots/essay-reference.png', fullPage: true });
   await caption(
-    '模板约束下的参考写作',
-    '不擅自增加真实项目事实、性能指标或个人贡献。材料缺失标注待补充，AI 复核后仍需人工核对。',
-    18,
+    '围绕项目事实生成参考论文',
+    '按模板展开技术论述，保留项目名称、角色和技术栈，展示材料需求与项目事实一致性复核。',
   );
-  await page.getByRole('button', { name: '导出结果' }).click();
-  await caption(
-    '导出与轻量部署',
-    '结果主动导出到本地；React 静态站点无需数据库。刷新清除本次状态，未来可扩展错题集与加密存储。',
-    14,
-  );
-  await page.getByRole('link', { name: '首页', exact: true }).click();
+  const downloaded = page.waitForEvent('download');
+  await page.getByRole('button', { name: '导出结果', exact: true }).click();
+  await downloaded;
+  await page.locator('.brand').click();
+  await page.locator('main h1').waitFor();
   await caption(
     'AI 赋能学习，助力专业成长',
-    '源码、测试与交付材料已公开，GitHub Pages 已发布。使用者自行配置模型，静态部署轻量便捷。',
-    14,
+    '成果可导出，源码和文档便于自主维护。纯前端与 BYOK 让专业备考流程更轻量。',
   );
+  if (errors.length) throw new Error(`录制期间页面错误：${errors.join('; ')}`);
+  completed = true;
 } finally {
   await context.close();
-  await video.saveAs(resolve(directory, 'soft-exam-ai-demo.webm'));
-  const original = await video.path();
-  // 去除录制框架的重复随机名文件，仅保留同内容的命名交付文件。
-  if (original !== resolve(directory, 'soft-exam-ai-demo.webm')) await video.delete();
+  if (completed) await video.saveAs(resolve(directory, 'soft-exam-ai-demo.webm'));
+  await video.delete();
   await browser.close();
 }
-if (errors.length) throw new Error(`录制期间页面错误：${errors.join('; ')}`);
-console.log('已录制本地演示：docs/demo/soft-exam-ai-demo.webm（中文字幕，无配音）');
+console.log('已录制本地演示：docs/demo/soft-exam-ai-demo.webm（中文字幕）');

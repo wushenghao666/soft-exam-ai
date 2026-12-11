@@ -48,7 +48,7 @@ export function normalizeEndpoint(raw: string): string {
   if (url.protocol !== 'https:' && !(url.protocol === 'http:' && local))
     throw new Error('远程 API 必须使用 HTTPS；HTTP 仅允许 localhost 或 127.0.0.1');
   if (url.username || url.password || url.search || url.hash)
-    throw new Error('API 地址不得包含账号、密码、查询参数或片段');
+    throw new Error('请填写纯接口地址，将账号与密钥填写在对应配置项中');
   url.pathname = url.pathname.replace(/\/+$/, '');
   if (!url.pathname.endsWith('/chat/completions')) url.pathname += '/chat/completions';
   return url.toString();
@@ -71,7 +71,7 @@ export const aiConfigSchema = z
     apiKey: z
       .string()
       .max(4096)
-      .refine((v) => !/[\r\n]/.test(v), '密钥不能含换行'),
+      .refine((v) => !/[\r\n]/.test(v), '请将密钥填写为单行文本'),
     model: z.string().trim().min(1, '请填写 Model ID').max(200),
     temperature: z.number().min(0).max(2),
     parameterStyle: z.enum(['standard', 'reasoning']).default('standard'),

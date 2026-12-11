@@ -1,4 +1,4 @@
-// 平台自行设计的 75 分模拟评价规则，非官方评分标准。
+// 平台自行设计的 75 分 AI 模拟评价规则。
 export const essayDimensions = [
   { id: 'relevance', name: '切题性与命题覆盖', maxScore: 15 },
   { id: 'project', name: '项目背景与个人贡献', maxScore: 10 },

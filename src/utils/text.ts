@@ -24,9 +24,7 @@ export function importTemplate(text: string): ProjectTemplate {
   try {
     return templateSchema.parse(JSON.parse(text));
   } catch {
-    throw new Error(
-      '模板 JSON 格式不正确；需 version: 1、factMode: real/simulated，字段须为文本，不能包含未知字段',
-    );
+    throw new Error('请按模板格式导入 JSON：version 为 1、factMode 为 real/simulated，使用规定的文本字段');
   }
 }
 export async function readTextFile(file: File, extensions = ['txt', 'md', 'json']): Promise<string> {

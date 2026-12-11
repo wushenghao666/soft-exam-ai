@@ -15,18 +15,31 @@ describe('React 流程集成', () => {
     expect(screen.queryByText(/流程示意|学习工作台|学习空间/)).not.toBeInTheDocument();
     expect(screen.queryByText(/通过率/)).not.toBeInTheDocument();
   });
-  it('案例演示生成可进入作答，参考答案默认折叠', async () => {
+  it('案例弹窗确认后单题作答、左右切题并保留答案', async () => {
     window.location.hash = '#/case';
     vi.stubGlobal('fetch', vi.fn());
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: '加载演示案例' }));
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: '确认题目' }));
     await waitFor(() => expect(screen.getByText('社区便民服务平台的架构演进')).toBeInTheDocument());
-    expect(screen.getAllByText('查看参考答案（建议作答后展开）')[0].parentElement).not.toHaveAttribute(
-      'open',
-    );
-    fireEvent.click(screen.getByRole('button', { name: /开始自主作答/ }));
     expect(screen.getByLabelText(/问题 1 作答/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/问题 2 作答/)).not.toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('问题 1 作答'), { target: { value: '我的第一题答案' } });
+    fireEvent.click(screen.getByRole('button', { name: '下一小题' }));
+    expect(screen.getByLabelText('问题 2 作答')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '上一小题' }));
+    expect(screen.getByLabelText('问题 1 作答')).toHaveValue('我的第一题答案');
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it('首页导航精简且侧栏可隐藏', () => {
+    window.location.hash = '#/';
+    render(<App />);
+    expect(screen.queryByRole('link', { name: /^首页$/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '收起导航栏' }));
+    expect(screen.queryByRole('navigation', { name: '主要导航' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '展开导航栏' }));
+    expect(screen.getByRole('navigation', { name: '主要导航' })).toBeInTheDocument();
   });
   it('模板基础检查不调用 AI', async () => {
     window.location.hash = '#/template';

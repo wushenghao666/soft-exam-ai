@@ -16,7 +16,7 @@ export async function runTask<T extends Task>(
 ): Promise<{ data: TaskOutput<T>; usage?: Usage; repaired: boolean }> {
   const messages = buildPrompt(task, input);
   if (demo) {
-    const data = demoOutput(task);
+    const data = demoOutput(task, input);
     const raw = JSON.stringify(data, null, 2);
     for (let i = 1; i <= 6; i++) {
       await new Promise<void>((resolve, reject) => {
@@ -34,7 +34,7 @@ export async function runTask<T extends Task>(
         }, 90);
         signal.addEventListener('abort', abort, { once: true });
       });
-      onProgress(raw.slice(0, Math.ceil((raw.length * i) / 6)), '本地演示 · 加载预置示例（无网络请求）');
+      onProgress(raw.slice(0, Math.ceil((raw.length * i) / 6)), '本地演示 · 加载预置示例');
     }
     return { data, repaired: false };
   }
@@ -48,7 +48,7 @@ export async function runTask<T extends Task>(
     return { data: parse(first.text), usage: first.usage, repaired: false };
   } catch (error) {
     if (!(error instanceof OutputError) || signal.aborted) throw error;
-    onProgress('', '结构不符合要求 · 正在尝试一次格式修复（可能额外计费）');
+    onProgress('', '正在修复输出格式');
     const repair = await streamChat(
       config,
       [
@@ -57,7 +57,7 @@ export async function runTask<T extends Task>(
         {
           role: 'user',
           content:
-            '上次输出未通过结构或业务范围校验。请按原始 JSON Schema 和数据重新输出完整 JSON；保留原题分值、题号和项目事实，引用必须来自原文。不附加解释。',
+            '请修正上次输出的结构与业务范围，按原始 JSON Schema 和数据重新输出一个完整 JSON 对象；保留原题分值、题号和项目事实，引用必须来自原文。',
         },
       ],
       signal,

@@ -45,7 +45,7 @@ export function Home() {
           <div className="hero-trust">
             <span>
               <ShieldCheck size={14} />
-              纯前端，无需登录
+              轻量前端 · 即开即用
             </span>
             <span>
               <KeyRound size={14} />
@@ -143,8 +143,8 @@ export function Home() {
           <Zap size={22} />
         </div>
         <div>
-          <h3>还没有配置模型？先体验完整流程。</h3>
-          <p>演示模式加载原创预置数据，无需 API Key，不调用在线模型。</p>
+          <h3>开启演示，体验完整学习流程。</h3>
+          <p>演示模式使用本地原创素材，点击即可体验。</p>
         </div>
         <Button kind="secondary" disabled={s.busy} onClick={() => s.setDemo(true)}>
           {s.demo ? '演示模式已开启' : '开启本地演示'}

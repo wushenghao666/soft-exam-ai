@@ -23,9 +23,9 @@ export const caseSchema = z
   })
   .superRefine((value, ctx) => {
     if (new Set(value.questions.map((q) => q.id)).size !== value.questions.length)
-      ctx.addIssue({ code: 'custom', message: '小题编号不能重复' });
+      ctx.addIssue({ code: 'custom', message: '请为每道小题设置独立编号' });
     if (value.questions.reduce((n, q) => n + q.maxScore, 0) > 100)
-      ctx.addIssue({ code: 'custom', message: '案例总分不得超过 100' });
+      ctx.addIssue({ code: 'custom', message: '请将案例总分设置在 100 分以内' });
   });
 export type Case = z.infer<typeof caseSchema>;
 export const caseEvaluationSchema = z

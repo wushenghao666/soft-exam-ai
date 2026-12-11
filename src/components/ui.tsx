@@ -1,4 +1,14 @@
-import { useState, lazy, Suspense, type ReactNode, type ButtonHTMLAttributes } from 'react';
+import {
+  useState,
+  useId,
+  Children,
+  cloneElement,
+  isValidElement,
+  lazy,
+  Suspense,
+  type ReactNode,
+  type ButtonHTMLAttributes,
+} from 'react';
 import { Check, Copy, Download, LoaderCircle, Sparkles, ShieldCheck, FileText } from 'lucide-react';
 import { download } from '../utils/text';
 import { useSession } from '../stores/Session';
@@ -16,12 +26,23 @@ export function Button({
   );
 }
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  const id = useId();
+  const connectLabel = (node: ReactNode): ReactNode => {
+    if (!isValidElement<{ children?: ReactNode; id?: string }>(node)) return node;
+    if (typeof node.type === 'string' && ['input', 'textarea', 'select'].includes(node.type))
+      return cloneElement(node, { id });
+    return node.props.children
+      ? cloneElement(node, {}, Children.map(node.props.children, connectLabel))
+      : node;
+  };
   return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
+    <div className="field">
+      <label className="field-label" htmlFor={id}>
+        {label}
+      </label>
+      {Children.map(children, connectLabel)}
       {hint && <small>{hint}</small>}
-    </label>
+    </div>
   );
 }
 export function Notice({ children, tone = 'safe' }: { children: ReactNode; tone?: 'safe' | 'warn' }) {
@@ -109,7 +130,7 @@ export function ExportTools({ text, name = '学习结果' }: { text: string; nam
             setCopied(true);
             setTimeout(() => setCopied(false), 1800);
           } catch {
-            setError('剪贴板不可用，请使用导出功能');
+            setError('请使用导出功能保存结果');
           }
         }}
       >
@@ -177,7 +198,7 @@ export function BulletList({ title, items, tone = '' }: { title: string; items: 
           ))}
         </ul>
       ) : (
-        <p className="muted">无明确记录</p>
+        <p className="muted">—</p>
       )}
     </div>
   );

@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
   BookOpen,
-  LayoutDashboard,
+  PanelLeftClose,
+  PanelLeftOpen,
   FilePenLine,
   Settings2,
   CircleHelp,
@@ -13,7 +15,6 @@ import { useSession } from '../stores/Session';
 import { Button, ResultProgress } from '../components/ui';
 
 const navigation = [
-  { to: '/', label: '首页', icon: LayoutDashboard, end: true },
   { to: '/case', label: '案例分析', icon: BookOpen },
   { to: '/essay', label: '论文训练', icon: FilePenLine },
   { to: '/settings', label: '模型配置', icon: Settings2 },
@@ -21,8 +22,9 @@ const navigation = [
 ];
 export function AppLayout() {
   const s = useSession();
+  const [collapsed, setCollapsed] = useState(false);
   return (
-    <div className={`app ${s.dark ? 'dark' : ''}`}>
+    <div className={`app ${s.dark ? 'dark' : ''} ${collapsed ? 'sidebar-collapsed' : ''}`}>
       <a
         className="skip-link"
         href="#main"
@@ -33,7 +35,7 @@ export function AppLayout() {
       >
         跳转到主要内容
       </a>
-      <aside className="sidebar">
+      <aside className="sidebar" id="app-sidebar" hidden={collapsed}>
         <Link to="/" className="brand">
           <img src={`${import.meta.env.BASE_URL}icon.svg`} alt="" />
           <div>
@@ -42,8 +44,8 @@ export function AppLayout() {
           </div>
         </Link>
         <nav aria-label="主要导航">
-          {navigation.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end}>
+          {navigation.map(({ to, label, icon: Icon }) => (
+            <NavLink key={to} to={to}>
               <Icon size={19} />
               <span>{label}</span>
             </NavLink>
@@ -57,7 +59,23 @@ export function AppLayout() {
       </aside>
       <div className="workspace">
         <header className="topbar">
-          <div className="breadcrumb">系统架构设计师</div>
+          <div className="topbar-leading">
+            <Button
+              kind="ghost"
+              aria-label={collapsed ? '展开导航栏' : '收起导航栏'}
+              aria-expanded={!collapsed}
+              aria-controls="app-sidebar"
+              onClick={() => setCollapsed(!collapsed)}
+            >
+              {collapsed ? <PanelLeftOpen size={20} /> : <PanelLeftClose size={20} />}
+            </Button>
+            {collapsed && (
+              <Link to="/" className="compact-brand">
+                智考领航
+              </Link>
+            )}
+            <div className="breadcrumb">系统架构设计师</div>
+          </div>
           <div className="topbar-actions">
             <span className={`mode-pill ${s.demo ? '' : 'live'}`}>
               <span className="dot" />
@@ -70,10 +88,6 @@ export function AppLayout() {
             >
               {s.dark ? <Sun size={18} /> : <Moon size={18} />}
             </Button>
-            <Link className="model-link" to="/settings">
-              <Settings2 size={16} />
-              配置模型
-            </Link>
           </div>
         </header>
         <main id="main" tabIndex={-1}>

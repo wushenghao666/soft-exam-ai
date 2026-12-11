@@ -21,7 +21,7 @@
 | 论文项目模板 | 34 个分组字段、自由文本 AI 提取、完整性检查、AI 检查与优化、JSON 导入导出、Markdown 导出                         |
 | 模板参考写作 | 论文提纲、完整参考论文、指定章节生成、段落重写、材料匹配分析、项目事实一致性检查                                 |
 | 模型配置     | OpenAI Compatible 接口、服务商预设、连接测试、流式输出、取消与超时、结构化输出修复、用量展示                     |
-| 使用体验     | 桌面双栏、手机单栏、明暗主题、本地演示、结果替换确认                                                             |
+| 使用体验     | 三来源选题弹窗、宽幅单栏作答、案例左右切题、侧栏收起、明暗主题、本地演示、结果替换确认                           |
 
 内置一道空气质量监测案例题，以及数据湖、AI 运维、大模型幻觉、检索增强生成四道论文题。项目模板位于「论文训练 → 项目模板」，参考写作与模板编辑在同一模块中完成。
 
@@ -72,14 +72,14 @@ npm run test:e2e
 # Linux / CI 浏览器环境
 npx playwright install --with-deps chromium
 
-# 启动开发服务后，在另一终端运行录制
+# 最终验收确认后，启动开发服务并在另一终端运行录制
 npm run dev -- --port 5174
 npm run demo:record
 ```
 
 自动化测试覆盖案例、论文、模板、模型配置、导入导出、取消与异常处理，以及桌面、手机和深色主题。
 
-录制脚本输出 `docs/demo/soft-exam-ai-demo.webm`，包含实际浏览器操作与中文字幕。
+最终验收确认后，使用录制脚本生成 `docs/demo/soft-exam-ai-demo.webm`，包含实际浏览器操作与中文字幕。
 
 ## 静态部署
 
@@ -118,7 +118,6 @@ docs / scripts    手册、申报材料、截图、视频与辅助脚本
 - [部署说明](docs/DEPLOYMENT.md)
 - [创新成果申报材料](docs/INNOVATION.md)
 - [演示脚本](docs/DEMO_SCRIPT.md)
-- [演示视频](docs/demo/soft-exam-ai-demo.webm)
 - [服务商及内容来源](docs/SOURCES.md)
 - [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md)
 

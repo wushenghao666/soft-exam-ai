@@ -15,7 +15,7 @@ export function Settings() {
       <PageHeading
         eyebrow="MODEL CONNECTION"
         title="连接你的 AI 模型"
-        description="BYOK：使用自己的 API Key。平台不保存密钥，也不提供公共代理。"
+        description="使用自己的 API Key，连接所选服务商与模型。"
       />
       <div className="settings-grid">
         <Panel title="运行模式">
@@ -29,7 +29,7 @@ export function Settings() {
                 onChange={() => s.setDemo(true)}
               />
               <strong>本地演示</strong>
-              <p>加载固定原创素材，免费体验流程。不是在线模型生成或用户答案真实评分。</p>
+              <p>加载本地原创素材，体验命题、作答与评价流程。</p>
             </label>
             <label className={!s.demo ? 'selected' : ''}>
               <input
@@ -40,20 +40,16 @@ export function Settings() {
                 onChange={() => s.setDemo(false)}
               />
               <strong>真实模型</strong>
-              <p>浏览器直接向你配置的服务商发送请求，可能产生服务费用。</p>
+              <p>浏览器直接连接所配置的服务商，处理你的题目与作答。</p>
             </label>
           </div>
-          <Notice tone="warn">
-            纯前端直连取决于服务商的浏览器 CORS
-            策略。预设不保证跨域可用；失败时请使用允许浏览器访问的兼容接口或合规的本地服务，不绕过安全策略。
-          </Notice>
+          <Notice tone="warn">请使用支持浏览器跨域访问的兼容接口，也可连接本地模型服务。</Notice>
         </Panel>
-        <Panel title="数据与密钥安全">
+        <Panel title="会话配置">
           <ul className="help-list">
-            <li>密钥、题目、答案和模板仅在当前页面内存；刷新或关闭即清除。</li>
-            <li>不上传到项目开发者服务器，不加载统计脚本。</li>
-            <li>密钥仍可能被本机开发者工具、恶意扩展或本机恶意程序读取。</li>
-            <li>建议使用独立、低额度的 Key；勿使用生产内部密钥。</li>
+            <li>密钥、题目、答案和模板保存在当前页面内存。</li>
+            <li>使用独立、具有合理额度的 API Key。</li>
+            <li>学习结果与项目模板支持主动导出。</li>
           </ul>
           <Button
             kind="secondary"
@@ -68,7 +64,7 @@ export function Settings() {
           </Button>
         </Panel>
       </div>
-      <Panel title="OpenAI Compatible · Chat Completions" aside={<span className="tag">仅页面内存</span>}>
+      <Panel title="OpenAI Compatible · Chat Completions" aside={<span className="tag">会话内存</span>}>
         <fieldset disabled={s.busy} className="form-grid">
           <Field label="AI 服务商">
             <select
@@ -96,9 +92,7 @@ export function Settings() {
           <Field
             label="Model ID"
             hint={
-              provider.id === 'ollama'
-                ? '填写本地实际已安装模型的名称，不自动下载模型。'
-                : '按服务商账户权限填写，预设可修改。'
+              provider.id === 'ollama' ? '填写本地已安装模型的名称。' : '按服务商账户权限填写，预设可修改。'
             }
           >
             <input
@@ -109,7 +103,7 @@ export function Settings() {
           </Field>
           <Field
             label="API Base URL"
-            hint="自动追加 /chat/completions；远程须 HTTPS，本地 HTTP 仅 localhost / 127.0.0.1，URL 不带密钥。"
+            hint="自动追加 /chat/completions；远程使用 HTTPS，本地支持 localhost / 127.0.0.1。"
           >
             <input
               value={s.config.baseUrl}
@@ -125,7 +119,7 @@ export function Settings() {
                 autoComplete="off"
                 spellCheck={false}
                 onChange={(e) => update({ apiKey: e.target.value })}
-                placeholder="仅当前页面内存保存"
+                placeholder="输入 API Key"
               />
               <button
                 type="button"
@@ -146,10 +140,7 @@ export function Settings() {
               onChange={(e) => update({ temperature: Number(e.target.value) })}
             />
           </Field>
-          <Field
-            label="请求参数类型"
-            hint="按服务商文档选择。推理兼容参数不发送 Temperature；不自动重试不同参数。"
-          >
+          <Field label="请求参数类型" hint="按服务商文档选择对应的输出 Token 参数。">
             <select
               value={s.config.parameterStyle}
               onChange={(e) => update({ parameterStyle: e.target.value as 'standard' | 'reasoning' })}
@@ -183,18 +174,13 @@ export function Settings() {
                 查看服务商官方文档 <ExternalLink size={14} />
               </a>
             )}
-            <small>预设核对日期：2026-12-11。接口与模型可能调整。</small>
           </div>
         </fieldset>
         {provider.id === 'qwen' && (
-          <Notice>
-            百炼接口因工作空间和地域而异，请从官方控制台复制实际 Base URL 与 Model
-            ID；平台不使用占位地址发请求。
-          </Notice>
+          <Notice>百炼接口因工作空间和地域而异，请从官方控制台复制实际 Base URL 与 Model ID。</Notice>
         )}
         <Notice tone="warn">
-          禁止输入个人敏感信息、真实账户数据、生产配置、未公开系统架构、内部源代码和未授权文档。真实模式下第三方
-          AI 服务商会接收你提交的内容。AI 评分不等于官方评分。
+          请使用公开或已授权、脱敏的学习材料。真实模型模式将提交内容发送至所配置的 AI 服务商。
         </Notice>
         <label className="checkbox consent">
           <input
@@ -203,7 +189,7 @@ export function Settings() {
             disabled={s.busy}
             onChange={(e) => update({ consent: e.target.checked })}
           />
-          我已了解风险，并同意真实模式将脱敏材料发送至所配置服务商；格式修复最多一次，可能额外计费。
+          我同意将学习材料发送至所配置的 AI 服务商，并按该服务商规则使用接口。
         </label>
         {!s.demo && !errors.success && (
           <p className="validation" role="status">
@@ -215,7 +201,7 @@ export function Settings() {
             <PlugZap size={16} />
             {s.demo ? '检查演示模式' : '测试真实连接'}
           </Button>
-          <span className="muted">{s.connection || '尚未测试真实连接'}</span>
+          <span className="muted">{s.connection || '准备就绪后测试连接'}</span>
         </div>
       </Panel>
     </>
