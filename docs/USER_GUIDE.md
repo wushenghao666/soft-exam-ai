@@ -2,7 +2,7 @@
 
 ## 1. 访问与模式
 
-开发者执行 `npm ci`、`npm run dev`；普通用户在所有者实际发布站点后通过网址访问。当前仅本地交付，没有公网地址。
+直接访问 https://wushenghao666.github.io/soft-exam-ai/ 。开发者也可执行 `npm ci`、`npm run dev` 在本地使用。源码、文档与视频位于 https://github.com/wushenghao666/soft-exam-ai 。
 
 ![首页](screenshots/home.png)
 
@@ -17,6 +17,8 @@
 3. 标准参数发送 `max_tokens` 与 `temperature`；推理兼容参数发送 `max_completion_tokens`，不发送 temperature。按服务商文档选择。
 4. 设置最大输出 Token 与超时，阅读风险并勾选同意。
 5. 点击「测试真实连接」。真实连接测试会发送少量内容并计费；演示检查不是接口成功证明。
+
+Paratera 当日实测：选择「自定义兼容接口」，Base URL `https://llmapi.paratera.com/v1`，Model ID `DeepSeek-V4.1-Flash`，标准参数、超时 300 秒。此次成功单题测试的最大输出 Token 为 32768；并非所有任务必须使用该上限，请按费用额度设置。接口字段缺失或截断时不能认为生成成功，详见 [真实接口验收](LIVE_VERIFICATION.md)。
 
 Key 默认隐藏，可临时显示或清除。不写入存储、URL、Git 或构建环境变量。Ollama 可不填 Key，但必须填写本地已安装模型；不自动安装模型。
 

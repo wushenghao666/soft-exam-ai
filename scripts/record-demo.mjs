@@ -159,7 +159,7 @@ try {
   await page.getByRole('link', { name: '学习工作台', exact: true }).click();
   await caption(
     'AI 赋能学习，助力专业成长',
-    '已有源代码、测试与发布配置。公开仓库和在线地址须经所有者授权后发布；不保证考试通过。',
+    '源码、测试与交付材料已公开，GitHub Pages 已发布。使用者自行配置模型；不保证考试通过。',
     14,
   );
 } finally {

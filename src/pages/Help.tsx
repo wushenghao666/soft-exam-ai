@@ -82,12 +82,21 @@ export function Help() {
       </Notice>
       <Panel title="公开发布与后续建设">
         <p>
-          本地源代码、构建产物、测试和文档位于项目仓库。公开仓库及在线站点须由项目所有者确认许可证、内容权利并提供发布权限后发布；当前不提供虚构的线上地址。
+          源代码、使用手册、创新申报材料、测试报告和演示视频已在开源仓库公开。在线体验不提供共享 API
+          Key；每位使用者自行配置服务商，密钥仅保留在当前页面内存。
         </p>
         <p>
           第一版不包含登录、错题集、历史记录、数据库、收费或后台管理。后续可评估本地加密存储、多模板管理、多模型评分一致性与真题授权题库。
         </p>
         <div className="action-row">
+          <a
+            className="button secondary"
+            href="https://github.com/wushenghao666/soft-exam-ai"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            开源仓库与交付材料
+          </a>
           <Link className="button secondary" to="/settings">
             配置模型
           </Link>

@@ -2,7 +2,7 @@
 
 ## 发布前
 
-本地已具备源码、构建、测试、配置，**尚未推送或发布线上**。需要所有者确认 MIT、单位审批、试题内容权利，以及提供 GitHub/托管账号与明确发布授权。用户 API Key 不属于部署配置，不得放入环境变量。
+2026-12-11，所有者明确授权后已公开推送并完成 GitHub Pages 部署。仓库为 https://github.com/wushenghao666/soft-exam-ai，在线地址为 https://wushenghao666.github.io/soft-exam-ai/ 。实际验证见 [真实接口与公网验收](LIVE_VERIFICATION.md)。单位内部审批、署名与材料权利仍由所有者负责；不将发布授权等同于单位官方认证。用户 API Key 不属于部署配置，不得放入环境变量。
 
 标准：
 
@@ -19,7 +19,7 @@ npm run build
 
 ## GitHub Pages（完整配置）
 
-1. 所有者创建仓库（建议 `soft-exam-ai`），确认并推送本地代码。当前没有远程地址，不代填占位仓库。
+1. 当前公开仓库为 `wushenghao666/soft-exam-ai`；后续维护者可 fork 或创建自己的仓库，再推送代码。
 2. 仓库 Settings → Pages → Source 选择 GitHub Actions。
 3. Actions → `Publish static Pages (owner initiated)` → Run workflow。此工作流只支持人工触发，不在 push 时自动发布。
 4. 构建设置 base 为仓库子路径，上传 dist，部署到 github-pages 环境。按需设置环境审批。
@@ -38,6 +38,15 @@ npm run preview -- --port 4175 --base /soft-exam-ai/
 node scripts/verify-build.mjs
 # 访问终端对应的 /soft-exam-ai/#/case
 ```
+
+此次本机普通 Git HTTPS 传输连接失败，改用已登录的 `gh` CLI 和官方 Git Data API 上传全部文件及原始历史。逐项核对 blob、tree、commit 的 SHA，包含完整 3 分 47 秒视频；没有使用公共代理或关闭 TLS。`scripts/publish-api.mjs` 是该场景的备用工具：
+
+```sh
+# 常规后续更新；须先提交、本地验证且已登录 gh，目标 main 分支必须存在
+node scripts/publish-api.mjs owner/repository
+```
+
+第三参数仅用于本工具创建的临时空仓库初始化提交，必须是明确核对过的 bootstrap SHA；普通维护不要传入。脚本仅在内存读取现有 GitHub keyring 凭据，不处理用户 AI Key。该工具会核对本地/远程对象，不自动触发 Pages，仍需执行 `gh workflow run pages.yml --repo owner/repository --ref main`。通常优先使用正常 `git push`。
 
 `public/.nojekyll` 随构建复制。GitHub Pages 不使用 `_headers`，不能宣称这些自定义响应头在该平台生效。
 
@@ -81,4 +90,4 @@ node scripts/verify-build.mjs
 - Vercel：https://vercel.com/docs
 - Netlify：https://docs.netlify.com/
 
-托管界面可能变化；以实际账户与官方文档为准。本项目只完成本地构建和配置验证，未宣称已运行远程工作流或平台发布。
+托管界面可能变化；以实际账户与官方文档为准。GitHub Pages 已实际运行远程工作流并验证访问；其他列举的平台仅交付配置与说明，未逐一发布。
