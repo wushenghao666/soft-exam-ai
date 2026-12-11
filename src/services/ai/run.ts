@@ -27,7 +27,7 @@ export async function runTask<T extends Task>(
   }
   const first = await streamChat(config, messages, signal, (text) => onProgress(text, '在线模型生成中'));
   const parse = (text: string) => {
-    const data = parseOutput(text, schemas[task]) as TaskOutput<T>;
+    const data = parseOutput<unknown>(text, schemas[task]) as TaskOutput<T>;
     validateSemantic(task, data, input);
     return data;
   };

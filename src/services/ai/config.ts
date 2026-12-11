@@ -2,9 +2,9 @@ import { z } from 'zod';
 
 // 2026-12-11 核对官方文档。预设不等于承诺浏览器 CORS 可用。
 export const providers = [
-  { id: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-v4-flash', docs: 'https://api-docs.deepseek.com/', keyOptional: false },
-  { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4.1-mini', docs: 'https://platform.openai.com/docs/api-reference/chat', keyOptional: false },
-  { id: 'qwen', name: '通义千问 · 百炼', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', docs: 'https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope', keyOptional: false },
+  { id: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash', docs: 'https://api-docs.deepseek.com/', keyOptional: false },
+  { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: '', docs: 'https://platform.openai.com/docs/api-reference/chat', keyOptional: false },
+  { id: 'qwen', name: '通义千问 · 百炼', baseUrl: '', model: '', docs: 'https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope', keyOptional: false },
   { id: 'ollama', name: 'Ollama · 本地', baseUrl: 'http://localhost:11434/v1', model: '', docs: 'https://docs.ollama.com/api/openai-compatibility', keyOptional: true },
   { id: 'custom', name: '自定义兼容接口', baseUrl: '', model: '', docs: '', keyOptional: false },
 ] as const;
@@ -27,6 +27,7 @@ export const aiConfigSchema = z.object({
   apiKey: z.string().max(4096).refine((v) => !/[\r\n]/.test(v), '密钥不能含换行'),
   model: z.string().trim().min(1, '请填写 Model ID').max(200),
   temperature: z.number().min(0).max(2),
+  parameterStyle: z.enum(['standard', 'reasoning']).default('standard'),
   maxTokens: z.number().int().min(256).max(32_768),
   timeoutSeconds: z.number().int().min(10).max(300),
   consent: z.boolean(),
@@ -37,5 +38,5 @@ export const aiConfigSchema = z.object({
 export type AIConfig = z.infer<typeof aiConfigSchema>;
 export const defaultConfig: AIConfig = {
   provider: 'deepseek', baseUrl: providers[0].baseUrl, model: providers[0].model, apiKey: '',
-  temperature: 0.4, maxTokens: 8192, timeoutSeconds: 120, consent: false,
+  temperature: 0.4, parameterStyle: 'standard', maxTokens: 8192, timeoutSeconds: 120, consent: false,
 };

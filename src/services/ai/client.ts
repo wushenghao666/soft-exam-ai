@@ -19,7 +19,12 @@ export function httpError(status: number): AIError {
   return new AIError(String(status), messages[status] || `服务商请求失败（HTTP ${status}）；请稍后再试`);
 }
 export function requestBody(config: AIConfig, messages: Message[]) {
-  return { model: config.model, messages, temperature: config.temperature, max_tokens: config.maxTokens, stream: true };
+  return {
+    model: config.model, messages, stream: true,
+    ...(config.parameterStyle === 'reasoning'
+      ? { max_completion_tokens: config.maxTokens }
+      : { temperature: config.temperature, max_tokens: config.maxTokens }),
+  };
 }
 export async function streamChat(
   rawConfig: AIConfig, messages: Message[], signal: AbortSignal,
