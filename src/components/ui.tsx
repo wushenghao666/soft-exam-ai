@@ -118,7 +118,7 @@ export function Markdown({ text }: { text: string }) {
 }
 export function ExportTools({ text, name = '学习结果' }: { text: string; name?: string }) {
   const [copied, setCopied] = useState(false);
-  const { setError } = useSession();
+  const { setError, notify } = useSession();
   return (
     <div className="export-tools">
       <Button
@@ -128,6 +128,7 @@ export function ExportTools({ text, name = '学习结果' }: { text: string; nam
           try {
             await navigator.clipboard.writeText(text);
             setCopied(true);
+            notify('结果已复制');
             setTimeout(() => setCopied(false), 1800);
           } catch {
             setError('请使用导出功能保存结果');
@@ -136,7 +137,14 @@ export function ExportTools({ text, name = '学习结果' }: { text: string; nam
       >
         {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? '已复制' : '复制'}
       </Button>
-      <Button kind="ghost" aria-label="导出结果" onClick={() => download(`${name}.md`, text)}>
+      <Button
+        kind="ghost"
+        aria-label="导出结果"
+        onClick={() => {
+          download(`${name}.md`, text);
+          notify('结果已导出');
+        }}
+      >
         <Download size={15} />
         导出
       </Button>
@@ -152,15 +160,10 @@ export function GenerateButton({ children, ...props }: ButtonHTMLAttributes<HTML
   );
 }
 export function ResultProgress() {
-  const { busy, stage, stream, usage, error, cancel } = useSession();
-  if (!busy && !error && !stage) return null;
+  const { busy, stage, stream, usage, cancel } = useSession();
+  if (!busy && !stage) return null;
   return (
     <div className="job-state">
-      {error && (
-        <div role="alert" className="error">
-          {error}
-        </div>
-      )}
       <div className="job-line">
         <span>
           {busy && <LoaderCircle size={15} className="spin" />}

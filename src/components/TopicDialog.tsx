@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { X, Sparkles, FilePenLine, BookOpen } from 'lucide-react';
 import { Button } from './ui';
 import { useSession } from '../stores/Session';
+import { MessageBar } from './MessageBar';
 
 export type TopicSource = 'ai' | 'manual' | 'preset';
 const sources = [
@@ -26,19 +27,21 @@ export function TopicDialog({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { busy, error, stage, cancel } = useSession();
+  const { busy, error, stage, cancel, registerDialog } = useSession();
   useEffect(() => {
     const dialog = ref.current!;
     const previous = document.activeElement as HTMLElement | null;
     dialog.showModal();
+    const unregister = registerDialog();
     const overflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       dialog.close();
+      unregister();
       document.body.style.overflow = overflow;
       previous?.focus();
     };
-  }, []);
+  }, [registerDialog]);
   return (
     <dialog
       ref={ref}
@@ -49,6 +52,7 @@ export function TopicDialog({
         if (!busy) onClose();
       }}
     >
+      <MessageBar inDialog />
       <div className="dialog-heading">
         <div>
           <span className="eyebrow">START YOUR PRACTICE</span>
@@ -80,11 +84,7 @@ export function TopicDialog({
       </fieldset>
       <div className="dialog-content">
         <fieldset disabled={busy}>{children}</fieldset>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <p className="error">{error}</p>}
         {busy && (
           <p role="status" className="muted">
             {stage || '正在准备题目…'}

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Upload, Download, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useSession } from '../stores/Session';
 import { templateSections, type TemplateCheck } from '../schemas';
@@ -43,6 +42,7 @@ export function TemplatePage() {
       suggestions: ['确认项目材料已经授权并脱敏', '区分项目事实与优化建议', '补充已有测试指标及度量依据'],
     };
     s.setTemplateCheck(result);
+    s.notify(`本地完整性检查完成 · 已填写 ${filled}/${fields.length} 个字段`);
   };
   return (
     <>
@@ -58,6 +58,7 @@ export function TemplatePage() {
             if (confirmReplace(filled > 0)) {
               s.setTemplate(structuredClone(demoTemplate));
               invalidate();
+              s.notify('示例项目模板已填入');
             }
           }}
         >
@@ -99,6 +100,7 @@ export function TemplatePage() {
                   if (confirmReplace(filled > 0)) {
                     s.setTemplate(value);
                     invalidate();
+                    s.notify('项目模板已导入');
                   }
                 } catch (error) {
                   s.setError((error as Error).message);
@@ -108,14 +110,25 @@ export function TemplatePage() {
           </label>
           <Button
             kind="secondary"
-            onClick={() =>
-              download('项目模板.json', JSON.stringify(s.template, null, 2), 'application/json;charset=utf-8')
-            }
+            onClick={() => {
+              download(
+                '项目模板.json',
+                JSON.stringify(s.template, null, 2),
+                'application/json;charset=utf-8',
+              );
+              s.notify('项目模板 JSON 已导出');
+            }}
           >
             <Download size={15} />
             导出 JSON
           </Button>
-          <Button kind="secondary" onClick={() => download('项目模板.md', templateMarkdown(s.template))}>
+          <Button
+            kind="secondary"
+            onClick={() => {
+              download('项目模板.md', templateMarkdown(s.template));
+              s.notify('项目模板 Markdown 已导出');
+            }}
+          >
             导出 Markdown
           </Button>
         </div>
@@ -188,6 +201,7 @@ export function TemplatePage() {
                     if (confirmReplace(filled > 0, '清空全部模板字段与相关生成结果？')) {
                       s.setTemplate(emptyTemplate());
                       invalidate();
+                      s.notify('项目模板已清空');
                     }
                   }}
                 >
@@ -261,14 +275,6 @@ export function TemplatePage() {
               <Empty title="检查结果将在这里展示">本地检查字段完整性，AI 检查提供材料分析与优化建议。</Empty>
             )}
           </Panel>
-          <div className="template-cta">
-            <span className="eyebrow">FROM EXPERIENCE TO ESSAY</span>
-            <h3>复用项目经验，适配多种论文主题。</h3>
-            <p>分析材料支撑性 → 生成提纲 → 参考写作 → 一致性复核</p>
-            <Link className="button primary" to="/essay?tab=reference">
-              按模板写参考论文 <ArrowRight size={15} />
-            </Link>
-          </div>
         </div>
       </div>
     </>

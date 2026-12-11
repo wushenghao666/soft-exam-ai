@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useSession } from '../stores/Session';
 import { Button, ResultProgress } from '../components/ui';
+import { MessageBar } from '../components/MessageBar';
 
 const navigation = [
   { to: '/case', label: '案例分析', icon: BookOpen },
@@ -25,6 +26,7 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(false);
   return (
     <div className={`app ${s.dark ? 'dark' : ''} ${collapsed ? 'sidebar-collapsed' : ''}`}>
+      <MessageBar />
       <a
         className="skip-link"
         href="#main"

@@ -49,6 +49,7 @@ export function PresetPicker({
                 if (kind === 'case') s.setCaseBank(importBank(text, 'case'));
                 else s.setEssayBank(importBank(text, 'essay'));
                 onSelect(`builtin:${builtins[0].id}`);
+                s.notify('题库已导入，请选择题目');
               } catch (error) {
                 s.setError((error as Error).message);
               }
@@ -57,13 +58,14 @@ export function PresetPicker({
         </label>
         <Button
           kind="ghost"
-          onClick={() =>
+          onClick={() => {
             download(
               `${kind}-题库格式示例.json`,
               JSON.stringify({ version: 1, kind, entries: [builtins[0]] }, null, 2),
               'application/json',
-            )
-          }
+            );
+            s.notify('题库格式示例已导出');
+          }}
         >
           下载题库格式示例
         </Button>

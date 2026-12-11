@@ -1,7 +1,7 @@
 import { chromium, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4175/soft-exam-ai/';
+const base = process.env.PREVIEW_URL || 'http://127.0.0.1:4175/';
 const deployment = JSON.parse(await readFile('vercel.json', 'utf8'));
 const csp = deployment.headers[0].headers.find((h) => h.key === 'Content-Security-Policy').value;
 const browser = await chromium.launch(process.platform === 'win32' ? { channel: 'msedge' } : {});
@@ -38,9 +38,9 @@ try {
     await page.goto(`${base}#/essay`);
     await page.getByRole('button', { name: '确认题目' }).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('tab', { name: '项目模板', exact: true }).click();
+    await page.getByRole('tab', { name: '模板写作', exact: true }).click();
+    await page.getByRole('button', { name: '填写项目模板', exact: true }).click();
     await page.getByRole('button', { name: '填入虚构示例' }).click();
-    await page.getByRole('link', { name: '按模板写参考论文' }).click();
     await page.getByRole('button', { name: '生成参考论文', exact: true }).click();
     await expect(page.getByText('原创演示参考论文，项目为虚构模拟。')).toBeVisible();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
@@ -51,4 +51,4 @@ try {
   await browser.close();
 }
 assert.deepEqual(errors, []);
-console.log('生产子路径、六路由刷新、双尺寸、单题批改、模板参考写作、深色与 CSP 验证通过。');
+console.log(`生产构建（${base}）、六路由刷新、双尺寸、单题批改、模板写作、深色与 CSP 验证通过。`);

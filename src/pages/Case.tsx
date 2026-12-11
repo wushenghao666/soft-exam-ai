@@ -17,10 +17,12 @@ import {
   confirmReplace,
 } from '../components/ui';
 import { TopicDialog, type TopicSource } from '../components/TopicDialog';
+import { ManualInput, type InputMethod } from '../components/ManualInput';
 import { PresetPicker } from '../components/PresetPicker';
 import { CaseResult } from '../components/Results';
 import { caseMarkdown } from '../utils/format';
-import { readTextFile, countWords } from '../utils/text';
+import { countWords } from '../utils/text';
+import { parseCaseText } from '../utils/questionInput';
 
 const blankCase = (): CaseType => ({
   title: '',
@@ -45,6 +47,9 @@ export function CasePage() {
   const [source, setSource] = useState<TopicSource>('ai');
   const [selected, setSelected] = useState('builtin:air-quality');
   const [manual, setManual] = useState<CaseType>(blankCase);
+  const [inputMethod, setInputMethod] = useState<InputMethod>('structured');
+  const [fullText, setFullText] = useState('');
+  const [defaultScore, setDefaultScore] = useState(10);
   const [areas, setAreas] = useState(['软件架构设计', '质量属性']);
   const [difficulty, setDifficulty] = useState('中等');
   const [scenario, setScenario] = useState('社区便民服务平台（模拟）');
@@ -64,6 +69,7 @@ export function CasePage() {
     setStandard('');
     setChoosing(false);
     s.setError('');
+    s.notify('题目已确认，可以开始逐题作答');
   };
   const openChooser = () => {
     if (!confirmReplace(!!s.caseData, '更换题目会清空本次作答和结果，是否继续？')) return;
@@ -77,7 +83,14 @@ export function CasePage() {
         : s.caseBank.find((e) => e.id === selected);
       if (entry) replaceCase(structuredClone(entry.question), entry.source);
     } else if (source === 'manual') {
-      const result = caseSchema.safeParse(manual);
+      let value = manual;
+      try {
+        if (inputMethod === 'text') value = parseCaseText(fullText, defaultScore);
+      } catch (error) {
+        s.setError((error as Error).message);
+        return;
+      }
+      const result = caseSchema.safeParse(value);
       if (!result.success) {
         s.setError('请填写标题、背景和各小题题干，分值合计须在 100 分以内，使用独立题号。');
         return;
@@ -157,6 +170,7 @@ export function CasePage() {
         return;
       }
       s.setCaseReferences({ ...s.caseReferences, [current.id]: current });
+      s.notify('当前小题参考答案已加载');
       return;
     }
     const result = await s.execute('case-reference', { case: value, standard });
@@ -262,24 +276,21 @@ export function CasePage() {
           ) : source === 'preset' ? (
             <PresetPicker kind="case" selected={selected} onSelect={setSelected} />
           ) : (
-            <>
-              <label className="button secondary file-button">
-                导入题面 TXT / Markdown
-                <input
-                  type="file"
-                  accept=".txt,.md"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = '';
-                    if (!file) return;
-                    try {
-                      setManual({ ...manual, background: await readTextFile(file, ['txt', 'md']) });
-                    } catch (error) {
-                      s.setError((error as Error).message);
-                    }
-                  }}
-                />
-              </label>
+            <ManualInput
+              kind="case"
+              method={inputMethod}
+              onMethod={setInputMethod}
+              text={fullText}
+              onText={setFullText}
+              score={defaultScore}
+              onScore={setDefaultScore}
+              onImportStructured={(background) => {
+                if (!confirmReplace(!!manual.background.trim(), '导入将替换案例背景，是否继续？'))
+                  return false;
+                setManual({ ...manual, background });
+                return true;
+              }}
+            >
               <Field label="案例标题">
                 <input
                   maxLength={500}
@@ -392,7 +403,7 @@ export function CasePage() {
                 <Plus size={15} />
                 添加小题
               </Button>
-            </>
+            </ManualInput>
           )}
         </TopicDialog>
       )}
@@ -493,6 +504,7 @@ export function CasePage() {
                       if (confirmReplace(!!s.answers[current.id], '示例作答将替换当前答案，是否继续？')) {
                         s.setAnswers({ ...s.answers, [current.id]: demoAnswers[current.id] });
                         invalidateCurrent();
+                        s.notify('当前小题示例作答已填入');
                       }
                     }}
                   >

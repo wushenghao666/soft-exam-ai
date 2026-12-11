@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import {
   emptyTemplate,
   type Case,
@@ -16,6 +16,22 @@ import { runTask } from '../services/ai/run';
 import { streamChat, type Usage } from '../services/ai/client';
 import { redact } from '../utils/text';
 import type { CaseEntry, EssayEntry } from '../schemas/bank';
+
+export type Message = { id: number; text: string; tone: 'success' | 'error' };
+const taskNames: Record<Task, string> = {
+  'case-generate': '案例命题',
+  'case-reference': '参考答案生成',
+  'case-evaluate': '小题批改',
+  'essay-topic': '论文命题',
+  'essay-evaluate': '论文批改',
+  'essay-outline': '论文提纲生成',
+  'essay-reference': '参考论文生成',
+  'essay-section': '章节生成',
+  'essay-revise': '段落优化',
+  'essay-consistency': '项目事实一致性检查',
+  'template-extract': '项目模板提取',
+  'template-check': '模板检查',
+};
 
 function useSessionState() {
   const [demo, updateDemo] = useState(true);
@@ -39,7 +55,27 @@ function useSessionState() {
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState('');
   const [stream, setStream] = useState('');
-  const [error, setError] = useState('');
+  const [error, updateError] = useState('');
+  const [message, setMessage] = useState<Message>();
+  const [modalCount, setModalCount] = useState(0);
+  const registerDialog = useCallback(() => {
+    setModalCount((count) => count + 1);
+    return () => setModalCount((count) => Math.max(0, count - 1));
+  }, []);
+  const messageId = useRef(0);
+  const notify = (text: string, tone: Message['tone'] = 'success') => {
+    setMessage({ id: ++messageId.current, text: redact(text, config.apiKey), tone });
+  };
+  const setError = (text: string) => {
+    const safe = redact(text, config.apiKey);
+    updateError(safe);
+    if (safe) notify(safe, 'error');
+    else setMessage((current) => (current?.tone === 'error' ? undefined : current));
+  };
+  const dismissMessage = () => {
+    setMessage(undefined);
+    updateError('');
+  };
   const [usage, setUsage] = useState<Usage>();
   const [connection, setConnection] = useState('');
   const controller = useRef<AbortController | null>(null);
@@ -72,6 +108,7 @@ function useSessionState() {
       setStage(
         result.repaired ? '生成完成 · 已进行一次格式修复' : demo ? '本地演示加载完成' : '在线生成完成',
       );
+      notify(`${taskNames[task]}完成${demo ? ' · 本地演示' : ''}`);
       return result.data;
     } catch (e) {
       setError(redact(e instanceof Error ? e.message : '生成失败，请检查配置', config.apiKey));
@@ -89,6 +126,7 @@ function useSessionState() {
       if (demo) {
         setStage('本地演示检查完成');
         setConnection('本地演示已就绪');
+        notify('本地演示检查完成，可以开始练习');
         return;
       }
       setStage('正在测试真实接口（会消耗少量 Token）');
@@ -101,6 +139,7 @@ function useSessionState() {
       setUsage(result.usage);
       setConnection(result.text.trim() ? `真实接口已响应 · ${config.model}` : '接口无有效正文');
       setStage('连接测试完成');
+      notify('真实接口连接测试完成');
     } catch (e) {
       setError(e instanceof Error ? redact(e.message, config.apiKey) : '连接失败');
       setConnection('真实连接测试失败');
@@ -121,6 +160,7 @@ function useSessionState() {
     )
       return;
     updateDemo(next);
+    notify(next ? '已切换到本地演示' : '已切换到真实模型，请配置连接信息');
     setCaseEvaluation(undefined);
     setCaseReferences({});
     setEssayEvaluation(undefined);
@@ -174,6 +214,11 @@ function useSessionState() {
     stream,
     error,
     setError,
+    message,
+    modalCount,
+    registerDialog,
+    notify,
+    dismissMessage,
     usage,
     connection,
     execute,

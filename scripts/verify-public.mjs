@@ -15,7 +15,7 @@ try {
     assert.equal(response.status(), 200);
     await expect(page.locator('main h1')).toContainText('让每一次练习');
     await page.screenshot({ path: `docs/screenshots/public-home-${name}.png`, fullPage: true });
-    for (const path of ['case', 'essay', 'essay?tab=template', 'settings', 'help', 'template']) {
+    for (const path of ['case', 'essay', 'essay?tab=writing', 'settings', 'help', 'template']) {
       await page.goto(`${base}#/${path}`);
       await expect(page.locator('main h1')).toBeVisible();
       await page.reload();
@@ -39,7 +39,8 @@ try {
     await expect(
       page.getByRole('heading', { name: '论检索增强生成技术及其应用', exact: true }),
     ).toBeVisible();
-    await page.getByRole('tab', { name: '项目模板', exact: true }).click();
+    await page.getByRole('tab', { name: '模板写作', exact: true }).click();
+    await page.getByRole('button', { name: '填写项目模板', exact: true }).click();
     await expect(page.getByLabel('项目名称', { exact: true })).toBeVisible();
     await context.close();
   }

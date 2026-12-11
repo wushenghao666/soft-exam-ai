@@ -42,7 +42,7 @@ export default function App() {
                 <Route index element={<Home />} />
                 <Route path="case" element={<CasePage />} />
                 <Route path="essay" element={<EssayPage />} />
-                <Route path="template" element={<Navigate to="/essay?tab=template" replace />} />
+                <Route path="template" element={<Navigate to="/essay?tab=writing" replace />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="help" element={<Help />} />
                 <Route

@@ -123,16 +123,16 @@ try {
   await page.screenshot({ path: 'docs/screenshots/essay-grading.png', fullPage: true });
   await caption('论文多维评价', '示例论文评价 59 / 75，结合原文分析切题性、技术论述、项目实践与重点段落。');
 
-  await page.getByRole('tab', { name: '项目模板', exact: true }).click();
+  await page.getByRole('tab', { name: '模板写作', exact: true }).click();
+  await page.getByRole('button', { name: '填写项目模板', exact: true }).click();
   await page.getByRole('button', { name: '填入虚构示例', exact: true }).click();
   await page.getByRole('button', { name: '本地完整性检查' }).click();
   await page.getByRole('heading', { name: '项目模板', exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/screenshots/template-filled.png', fullPage: true });
   await caption(
-    '项目模板属于论文训练',
+    '模板与写作在同页完成',
     '整理背景、职责、业务、技术与实施经验，支持三十四个字段、材料检查和导入导出。',
   );
-  await page.getByRole('link', { name: '按模板写参考论文' }).click();
   await page.getByRole('button', { name: '生成论文提纲', exact: true }).click();
   await page.getByRole('heading', { name: '演示论文提纲' }).scrollIntoViewIfNeeded();
   await caption(
@@ -151,7 +151,11 @@ try {
     '按模板展开技术论述，保留项目名称、角色和技术栈，展示材料需求与项目事实一致性复核。',
   );
   const downloaded = page.waitForEvent('download');
-  await page.getByRole('button', { name: '导出结果', exact: true }).click();
+  await page
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: '参考写作结果', exact: true }) })
+    .getByRole('button', { name: '导出结果', exact: true })
+    .click();
   await downloaded;
   await page.locator('.brand').click();
   await page.locator('main h1').waitFor();

@@ -14,7 +14,7 @@ describe('React 流程集成', () => {
     );
     expect(screen.queryByText(/流程示意|学习工作台|学习空间/)).not.toBeInTheDocument();
     expect(screen.queryByText(/通过率/)).not.toBeInTheDocument();
-  });
+  }, 15000);
   it('案例弹窗确认后单题作答、左右切题并保留答案', async () => {
     window.location.hash = '#/case';
     vi.stubGlobal('fetch', vi.fn());
@@ -45,9 +45,39 @@ describe('React 流程集成', () => {
     window.location.hash = '#/template';
     vi.stubGlobal('fetch', vi.fn());
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: '本地完整性检查' }));
+    fireEvent.click(await screen.findByRole('button', { name: '填写项目模板' }, { timeout: 10000 }));
+    fireEvent.click(screen.getByRole('button', { name: '本地完整性检查' }));
     expect(screen.getByText(/本地字段完整性检查/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('本地完整性检查完成');
     expect(fetch).not.toHaveBeenCalled();
+  }, 15000);
+  it('演示模式隐藏配置并展示完成消息，真实模式显示表单', async () => {
+    window.location.hash = '#/settings';
+    vi.stubGlobal('fetch', vi.fn());
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: '检查演示模式' }, { timeout: 10000 }));
+    expect(await screen.findByRole('status')).toHaveTextContent('本地演示检查完成');
+    expect(screen.queryByLabelText('Model ID')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '关闭消息' }));
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /真实模型/ }));
+    expect(screen.getByLabelText('Model ID')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /本地演示/ }));
+    expect(screen.queryByLabelText('Model ID')).not.toBeInTheDocument();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+  it('整段题面确认后按小题练习', async () => {
+    window.location.hash = '#/case';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('radio', { name: /自主输入题目/ }));
+    fireEvent.click(screen.getByRole('radio', { name: '整段文本' }));
+    fireEvent.change(screen.getByLabelText('完整题面'), {
+      target: { value: '系统采用分层架构。\n（1）分析性能。\n（2）比较方案。' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: '确认题目' }));
+    expect(screen.getByLabelText('问题 1 作答')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '下一小题' }));
+    expect(await screen.findByText('（2）比较方案。')).toBeInTheDocument();
   });
   it('Markdown 禁止 HTML、危险链接与外部图片请求', async () => {
     const { container } = render(

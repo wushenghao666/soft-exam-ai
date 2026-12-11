@@ -18,9 +18,12 @@ import {
   confirmReplace,
 } from '../components/ui';
 import { TopicDialog, type TopicSource } from '../components/TopicDialog';
+import { ManualInput, type InputMethod } from '../components/ManualInput';
+import { TemplateRequiredDialog } from '../components/TemplateRequiredDialog';
 import { PresetPicker } from '../components/PresetPicker';
 import { EssayResult, DraftResult, CheckResult } from '../components/Results';
 import { TemplatePage } from './Template';
+import { missingTemplateFields, parseEssayText } from '../utils/questionInput';
 
 const blankTopic = (): EssayTopic => ({
   title: '',
@@ -33,16 +36,16 @@ const blankTopic = (): EssayTopic => ({
 export function EssayPage() {
   const s = useSession();
   const [params, setParams] = useSearchParams();
-  const mode =
-    params.get('tab') === 'template'
-      ? 'template'
-      : params.get('tab') === 'reference'
-        ? 'reference'
-        : 'answer';
-  const [choosing, setChoosing] = useState(!s.topic && mode !== 'template');
+  const mode = ['writing', 'template', 'reference'].includes(params.get('tab') || '') ? 'writing' : 'answer';
+  const missing = missingTemplateFields(s.template);
+  const [templateRequired, setTemplateRequired] = useState(mode === 'writing' && missing.length > 0);
+  const [editingTemplate, setEditingTemplate] = useState(missing.length > 0);
+  const [choosing, setChoosing] = useState(!s.topic && mode === 'answer');
   const [source, setSource] = useState<TopicSource>('ai');
   const [selected, setSelected] = useState('builtin:essay-1');
   const [manual, setManual] = useState<EssayTopic>(blankTopic);
+  const [inputMethod, setInputMethod] = useState<InputMethod>('structured');
+  const [fullText, setFullText] = useState('');
   const [theme, setTheme] = useState(essayThemes[0]);
   const [difficulty, setDifficulty] = useState('中等');
   const [direction, setDirection] = useState('企业级应用架构');
@@ -64,11 +67,13 @@ export function EssayPage() {
     setCheck(undefined);
     setChoosing(false);
     s.setError('');
-    setParams({ tab: 'answer' });
+    s.notify('论文题目已确认');
+    setParams({ tab: mode });
   };
   const openChooser = () => {
     if (!confirmReplace(!!s.topic, '更换题目会清空当前论文与结果，是否继续？')) return;
     setChoosing(true);
+    setTemplateRequired(false);
     s.setError('');
   };
   const confirm = async () => {
@@ -78,7 +83,14 @@ export function EssayPage() {
         : s.essayBank.find((e) => e.id === selected);
       if (entry) selectTopic(structuredClone(entry.question), entry.source);
     } else if (source === 'manual') {
-      const result = essayTopicSchema.safeParse(manual);
+      let value = manual;
+      try {
+        if (inputMethod === 'text') value = parseEssayText(fullText);
+      } catch (error) {
+        s.setError((error as Error).message);
+        return;
+      }
+      const result = essayTopicSchema.safeParse(value);
       if (!result.success) {
         s.setError('请填写论文题目、命题背景与完整论述要求。');
         return;
@@ -119,12 +131,12 @@ export function EssayPage() {
   const generate = async (
     task: 'essay-outline' | 'essay-reference' | 'essay-section' | 'essay-revise' | 'essay-consistency',
   ) => {
-    if (!s.topic) {
-      s.setError('请先选择论文题目');
+    if (missing.length) {
+      setTemplateRequired(true);
       return;
     }
-    if (!s.template.name.trim()) {
-      s.setError('请在项目模板中填写项目名称与材料');
+    if (!s.topic) {
+      setChoosing(true);
       return;
     }
     if (task === 'essay-revise' && !paragraph.trim()) {
@@ -178,8 +190,7 @@ export function EssayPage() {
       <div className="tabs" role="tablist" aria-label="论文训练">
         {[
           ['answer', '论文作答'],
-          ['template', '项目模板'],
-          ['reference', '参考写作'],
+          ['writing', '模板写作'],
         ].map(([key, label]) => (
           <button
             type="button"
@@ -189,7 +200,13 @@ export function EssayPage() {
             disabled={s.busy}
             onClick={() => {
               setParams({ tab: key });
-              if (key !== 'template' && !s.topic) setChoosing(true);
+              if (key === 'writing') {
+                setChoosing(false);
+                if (missing.length) {
+                  setEditingTemplate(true);
+                  setTemplateRequired(true);
+                }
+              } else if (!s.topic) setChoosing(true);
             }}
           >
             {label}
@@ -247,24 +264,19 @@ export function EssayPage() {
           ) : source === 'preset' ? (
             <PresetPicker kind="essay" selected={selected} onSelect={setSelected} />
           ) : (
-            <>
-              <label className="button secondary file-button">
-                导入题面 TXT / Markdown
-                <input
-                  type="file"
-                  accept=".txt,.md"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = '';
-                    if (!file) return;
-                    try {
-                      setManual({ ...manual, background: await readTextFile(file, ['txt', 'md']) });
-                    } catch (error) {
-                      s.setError((error as Error).message);
-                    }
-                  }}
-                />
-              </label>
+            <ManualInput
+              kind="essay"
+              method={inputMethod}
+              onMethod={setInputMethod}
+              text={fullText}
+              onText={setFullText}
+              onImportStructured={(background) => {
+                if (!confirmReplace(!!manual.background.trim(), '导入将替换命题背景，是否继续？'))
+                  return false;
+                setManual({ ...manual, background });
+                return true;
+              }}
+            >
               <Field label="论文题目">
                 <input
                   maxLength={500}
@@ -290,13 +302,39 @@ export function EssayPage() {
                   }
                 />
               </Field>
-            </>
+            </ManualInput>
           )}
         </TopicDialog>
       )}
-      {mode === 'template' ? (
-        <TemplatePage />
-      ) : s.topic ? (
+      {templateRequired && (
+        <TemplateRequiredDialog
+          missing={missing}
+          onClose={() => setTemplateRequired(false)}
+          onFill={() => {
+            setTemplateRequired(false);
+            setEditingTemplate(true);
+            window.requestAnimationFrame(() => {
+              const editor = document.getElementById('template-materials');
+              editor?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+              editor?.querySelector<HTMLTextAreaElement>('textarea')?.focus({ preventScroll: true });
+            });
+          }}
+        />
+      )}
+      {mode === 'writing' && (
+        <details
+          id="template-materials"
+          className="template-editor"
+          open={editingTemplate}
+          onToggle={(event) => setEditingTemplate(event.currentTarget.open)}
+        >
+          <summary>
+            项目模板 <span className="tag">{s.template.name || '填写项目材料'}</span>
+          </summary>
+          <TemplatePage />
+        </details>
+      )}
+      {s.topic ? (
         <div className="practice-column">
           <Panel title={s.topic.title} aside={<span className="tag">{s.topicSource}</span>}>
             <Markdown text={s.topic.background} />
@@ -355,6 +393,7 @@ export function EssayPage() {
                             if (confirmReplace(!!s.body, '导入将替换论文正文，是否继续？')) {
                               s.setBody(text);
                               s.setEssayEvaluation(undefined);
+                              s.notify('论文正文已导入');
                             }
                           } catch (error) {
                             s.setError((error as Error).message);
@@ -370,6 +409,7 @@ export function EssayPage() {
                             s.setBody(demoEssay);
                             s.setAbstract('');
                             s.setEssayEvaluation(undefined);
+                            s.notify('示例论文已填入');
                           }
                         }}
                       >
@@ -413,7 +453,7 @@ export function EssayPage() {
           ) : (
             <>
               <Panel
-                title="基于项目模板的参考写作"
+                title="模板写作"
                 aside={<span className="tag">{s.template.name || '请填写项目模板'}</span>}
               >
                 <fieldset disabled={s.busy}>

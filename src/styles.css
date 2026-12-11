@@ -2131,7 +2131,131 @@ details[open] > summary {
   align-items: stretch;
   gap: 24px;
 }
+.settings-grid.demo-settings {
+  grid-template-columns: 1fr;
+}
+.message-bar {
+  position: fixed;
+  inset: 22px auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  width: max-content;
+  max-width: min(720px, calc(100vw - 32px));
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 36px #0c282c30;
+  z-index: 100;
+  pointer-events: none;
+}
+.message-bar > svg {
+  flex-shrink: 0;
+  color: var(--green);
+}
+.message-bar.error > svg {
+  color: #cc544c;
+}
+.message-bar span {
+  overflow-wrap: anywhere;
+  max-height: 35dvh;
+  overflow: auto;
+}
+.message-bar button {
+  pointer-events: auto;
+  display: inline-flex;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 5px;
+}
+.input-method {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.input-method label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  padding: 9px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.input-method label.selected {
+  background: var(--soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+.template-editor {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.template-editor > summary {
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 600;
+}
+.template-editor > summary .tag {
+  margin-left: 12px;
+}
+.template-editor[open] > summary {
+  margin-bottom: 28px;
+}
+.template-editor .section-title {
+  margin-top: 0;
+}
+.template-required-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 24px 100px #071d2e40;
+}
+.template-required-dialog::backdrop {
+  background: #0f211e80;
+}
+.template-required-dialog .dialog-heading {
+  align-items: center;
+  padding: 0 0 16px;
+  gap: 12px;
+}
+.template-required-dialog .dialog-heading > svg {
+  color: var(--green);
+  flex-shrink: 0;
+}
+.template-required-dialog h2 {
+  font-size: 21px;
+  flex: 1;
+}
+.template-required-dialog > .button {
+  width: 100%;
+}
 @media (max-width: 800px) {
+  .template-editor {
+    padding: 18px;
+  }
+  .template-editor > summary .tag {
+    display: inline-block;
+    max-width: 100%;
+    white-space: normal;
+  }
+  .message-bar {
+    inset-block-start: 14px;
+    font-size: 13px;
+  }
   .sidebar nav {
     margin-top: 22px;
   }
