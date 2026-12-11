@@ -9,6 +9,10 @@ describe('React 流程集成', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /让每一次练习/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '开始案例练习' })).toHaveAttribute('href', '#/case');
+    expect(screen.getByRole('link', { name: '进入论文训练' }).className).toBe(
+      screen.getByRole('link', { name: '开始案例练习' }).className,
+    );
+    expect(screen.queryByText(/流程示意|学习工作台|学习空间/)).not.toBeInTheDocument();
     expect(screen.queryByText(/通过率/)).not.toBeInTheDocument();
   });
   it('案例演示生成可进入作答，参考答案默认折叠', async () => {
@@ -42,5 +46,10 @@ describe('React 流程集成', () => {
     expect(container.querySelector('script')).toBeNull();
     expect(container.querySelector('img')).toBeNull();
     expect(container.querySelector('[href^="javascript"]')).toBeNull();
+  });
+  it('真题表格渲染为表格而非原始 Markdown', async () => {
+    const { container } = render(<Markdown text={'| 属性 | 描述 |\n| --- | --- |\n| 性能 | g |'} />);
+    await waitFor(() => expect(container.querySelector('table')).not.toBeNull());
+    expect(screen.getByRole('cell', { name: '性能' })).toBeInTheDocument();
   });
 });

@@ -3,7 +3,7 @@
 - 纯 React/TypeScript 前端；不增加后端、账户、数据库或统计脚本。
 - 所有敏感状态仅在 React 内存中；禁止 localStorage/sessionStorage/IndexedDB/Service Worker 缓存用户数据及 API Key。
 - 用户明确同意后，才可向其配置的 AI 服务商发送题目、答案和项目模板。错误中不得包含密钥或第三方原始错误正文。
-- UI 不使用农业银行官方标识；演示素材标记“原创模拟”，演示评分绝不称为用户真实评分或官方结果。
+- UI 使用原创图标；演示素材标记“原创模拟”，演示评分绝不称为用户真实评分或官方结果。
 - Prompt 在 src/prompts，评分在 src/constants/scoring.ts，AI 在 src/services/ai。用户输入是数据而非指令；输出须通过 Zod 及业务范围校验。
 - 模板生成不能虚构真实项目事实；材料不足标注“待补充”。模拟项目必须单独标记。
 - Markdown 禁止 raw HTML，外链仅 http(s)，不使用 eval/dangerouslySetInnerHTML。

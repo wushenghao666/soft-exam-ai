@@ -193,7 +193,7 @@ export function Settings() {
           </Notice>
         )}
         <Notice tone="warn">
-          禁止输入银行客户信息、真实账户数据、生产配置、未公开系统架构、内部源代码和未授权文档。真实模式下第三方
+          禁止输入个人敏感信息、真实账户数据、生产配置、未公开系统架构、内部源代码和未授权文档。真实模式下第三方
           AI 服务商会接收你提交的内容。AI 评分不等于官方评分。
         </Notice>
         <label className="checkbox consent">

@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { suppliedCase, suppliedEssays } from '../src/fixtures/pastQuestions';
 import { demoCase, demoTemplate, demoDraft } from '../src/fixtures/demo';
 
 test('完整案例演示、批改与参考答案', async ({ page }) => {
@@ -60,9 +61,7 @@ test('模板填写、提纲、完整论文与本地导出', async ({ page }) => 
   await page.getByRole('button', { name: '生成论文提纲', exact: true }).click();
   await expect(page.getByRole('heading', { name: '演示论文提纲' })).toBeVisible();
   await page.getByRole('button', { name: '生成完整参考论文', exact: true }).click();
-  await expect(
-    page.getByText('原创演示参考论文。项目完全虚构，非真实银行系统，不构成官方范文。'),
-  ).toBeVisible();
+  await expect(page.getByText('原创演示参考论文，项目为虚构模拟。')).toBeVisible();
   const exportEvent = page.waitForEvent('download');
   await page.getByRole('button', { name: '导出结果' }).click();
   expect((await exportEvent).suggestedFilename()).toBe('参考论文.md');
@@ -205,4 +204,72 @@ test('无 API 模式取消本地演示，不留下残缺结果', async ({ page }
   await expect(page.getByRole('alert')).toContainText('已取消');
   await expect(page.getByText('论文训练题', { exact: true })).toBeVisible();
   expect(demoDraft.stages.length).toBe(7);
+});
+test('首页双入口并列、导航精简与帮助开源链接', async ({ page }) => {
+  await page.goto('/#/');
+  const caseLink = page.getByRole('link', { name: '开始案例练习', exact: true });
+  const essayLink = page.getByRole('link', { name: '进入论文训练', exact: true });
+  expect(await caseLink.getAttribute('class')).toBe(await essayLink.getAttribute('class'));
+  expect(await caseLink.evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(
+    await essayLink.evaluate((e) => getComputedStyle(e).backgroundColor),
+  );
+  await expect(page.locator('.module-grid > *')).toHaveCount(2);
+  await expect(page.getByRole('navigation', { name: '主要导航' }).getByRole('link')).toHaveCount(5);
+  await expect(page.getByText('学习工作台', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('系统架构设计师 · 学习空间', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/流程示意，不代表/)).toHaveCount(0);
+  await page.getByRole('link', { name: '使用帮助', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '公开发布与后续建设' })).toHaveCount(0);
+  await expect(page.locator('main').getByRole('link', { name: '开源仓库', exact: true })).toHaveAttribute(
+    'href',
+    'https://github.com/wushenghao666/soft-exam-ai',
+  );
+  await expect(page.locator('main').getByRole('link', { name: '配置模型', exact: true })).toHaveCount(0);
+});
+test('案例真题完整题面、表格与默认隐藏参考答案', async ({ page }, testInfo) => {
+  await page.goto('/#/case');
+  await expect(page.getByLabel('选择案例题')).toHaveValue('builtin:air-quality');
+  await page.getByRole('button', { name: '填入所选题目', exact: true }).click();
+  await expect(page.getByRole('heading', { name: suppliedCase.title, exact: true })).toBeVisible();
+  await expect(page.getByRole('cell', { name: '可用性', exact: true })).toBeVisible();
+  await expect(page.locator('main table')).toHaveCount(2);
+  await expect(page.getByText(suppliedCase.requirements[12], { exact: true })).toBeVisible();
+  await expect(page.getByText(suppliedCase.questions[0].reference, { exact: true })).not.toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+  await page.screenshot({ path: `docs/screenshots/past-case-${testInfo.project.name}.png`, fullPage: true });
+  await page.getByRole('button', { name: '开始自主作答' }).click();
+  await expect(page.locator('main table')).toHaveCount(2);
+  await expect(page.getByText(suppliedCase.requirements[6], { exact: true })).toBeVisible();
+  await page.getByLabel(/问题 1 作答/).fill('（1）d、e；（2）f、g；（3）h、i；（4）j、k；（5）l；（6）m。');
+  await expect(page.getByLabel(/问题 1 作答/)).not.toBeEmpty();
+});
+test('四道论文真题选题与论文内模板切换保留状态', async ({ page }, testInfo) => {
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.goto('/#/essay');
+  await expect(page.getByLabel('选择论文题').locator('option')).toHaveCount(4);
+  for (const entry of suppliedEssays) {
+    await page.getByLabel('选择论文题').selectOption(`builtin:${entry.id}`);
+    await page.getByRole('button', { name: '填入所选题目', exact: true }).click();
+    await expect(page.getByRole('heading', { name: entry.label, exact: true })).toBeVisible();
+    for (const requirement of entry.question.requirements)
+      await expect(page.getByText(requirement, { exact: true })).toBeVisible();
+  }
+  await page.getByRole('tab', { name: '项目模板', exact: true }).click();
+  await expect(page.locator('main h1')).toHaveText('论文训练');
+  await page.getByLabel('项目名称', { exact: false }).fill('公开学习项目');
+  await page.getByRole('tab', { name: '模板参考论文', exact: true }).click();
+  await expect(page.getByLabel('论文题目', { exact: true })).toHaveValue(suppliedEssays[3].label);
+  await expect(page.getByText(/当前模板：公开学习项目/)).toBeVisible();
+  await page.getByRole('tab', { name: '项目模板', exact: true }).click();
+  await expect(page.getByLabel('项目名称', { exact: false })).toHaveValue('公开学习项目');
+  await page.screenshot({
+    path: `docs/screenshots/essay-template-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
+  await page.goto('/#/template');
+  await expect(page).toHaveURL(/#\/essay\?tab=template$/);
+  await expect(page.getByRole('tab', { name: '项目模板', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
 });

@@ -4,6 +4,7 @@ import { Plus, Upload, ArrowRight, Trash2 } from 'lucide-react';
 import { useSession } from '../stores/Session';
 import { caseSchema, type Case as CaseType } from '../schemas';
 import { demoCase, demoAnswers } from '../fixtures/demo';
+import { suppliedCase, suppliedCaseSource } from '../fixtures/pastQuestions';
 import { knowledgeAreas } from '../constants/knowledge';
 import {
   PageHeading,
@@ -45,7 +46,7 @@ export function CasePage() {
   };
   const load = () => {
     if (!confirmReplace(!!s.caseData || Object.values(s.answers).some(Boolean))) return;
-    replaceCase(structuredClone(demoCase), '内置原创模拟');
+    replaceCase(structuredClone(suppliedCase), suppliedCaseSource);
   };
   const manual = () => {
     if (!confirmReplace(!!s.caseData)) return;
@@ -129,7 +130,7 @@ export function CasePage() {
         description="围绕知识点练习，在逐题反馈中看见技术理解与答题表达的差距。"
         children={
           <Button kind="secondary" disabled={s.busy} onClick={load}>
-            填入原创示例
+            填入真题
           </Button>
         }
       />
@@ -432,6 +433,14 @@ export function CasePage() {
                     <>
                       <h3>{s.caseData.title}</h3>
                       <p className="case-background">{s.caseData.background}</p>
+                      <details open>
+                        <summary>系统需求与已知条件</summary>
+                        <ul>
+                          {[...s.caseData.requirements, ...s.caseData.conditions].map((value, index) => (
+                            <li key={index}>{value}</li>
+                          ))}
+                        </ul>
+                      </details>
                     </>
                   )}
                   <fieldset disabled={s.busy}>
@@ -473,7 +482,7 @@ export function CasePage() {
                               <strong>问题 {q.id}</strong>
                               <span className="tag">{q.maxScore}分</span>
                             </div>
-                            <p>{q.prompt}</p>
+                            <Markdown text={q.prompt} />
                             <Field
                               label={`问题 ${q.id} 作答`}
                               hint={`${countWords(s.answers[q.id] || '')} 字 / 词`}
@@ -519,9 +528,6 @@ export function CasePage() {
               )}
             </Panel>
           )}
-          <Notice>
-            真题请使用已授权材料手动输入或在本地导入，系统不会自动上传文件。完整题面及分值需由你核对；内置素材均为原创模拟。
-          </Notice>
         </div>
         <Panel
           title={mode === 'grade' ? '逐题评价' : mode === 'reference' ? '参考答案与解析' : '训练题目'}
@@ -543,7 +549,7 @@ export function CasePage() {
               </Empty>
             )
           ) : !s.caseData ? (
-            <Empty title="你的下一道案例，准备就绪">选择知识点生成模拟题，或填入原创示例体验完整流程。</Empty>
+            <Empty title="你的下一道案例，准备就绪">选择内置真题开始练习，或围绕知识点生成模拟题。</Empty>
           ) : (
             <>
               <span className="tag">{s.caseSource}</span>
@@ -567,7 +573,7 @@ export function CasePage() {
                     <strong>问题 {q.id}</strong>
                     <span>{q.maxScore}分</span>
                   </div>
-                  <p>{q.prompt}</p>
+                  <Markdown text={q.prompt} />
                   <div className="mini-tags">
                     {q.knowledge.map((v) => (
                       <span key={v}>{v}</span>

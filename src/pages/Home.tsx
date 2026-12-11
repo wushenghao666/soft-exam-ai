@@ -38,8 +38,8 @@ export function Home() {
             <Link className="button primary" to="/case">
               开始案例练习 <ArrowRight size={17} />
             </Link>
-            <Link className="button secondary" to="/essay">
-              进入论文训练
+            <Link className="button primary" to="/essay">
+              进入论文训练 <ArrowRight size={17} />
             </Link>
           </div>
           <div className="hero-trust">
@@ -93,7 +93,6 @@ export function Home() {
             </div>
             <ArrowRight size={17} />
           </div>
-          <div className="visual-footnote">流程示意，不代表已完成训练或统计数据</div>
         </div>
       </section>
       <div className="section-title">
@@ -128,31 +127,14 @@ export function Home() {
           </span>
           <div className="module-number">02 / ESSAY WRITING</div>
           <h2>论文训练</h2>
-          <p>从命题要求出发，检查切题性与技术论述，形成更清晰的写作结构。</p>
+          <p>从命题要求出发，检查切题性与技术论述，整理项目模板并生成参考论文。</p>
           <div className="module-tags">
-            <span>论文命题</span>
+            <span>项目模板</span>
             <span>多维评价</span>
             <span>参考论文</span>
           </div>
           <div className="module-link">
             进入论文训练 <ArrowRight size={17} />
-          </div>
-        </Link>
-        <Link to="/template" className="module-card featured">
-          <span className="feature-label">特色功能</span>
-          <span className="module-icon">
-            <Layers3 />
-          </span>
-          <div className="module-number">03 / PROJECT TEMPLATE</div>
-          <h2>项目模板</h2>
-          <p>整理一份脱敏项目背景，在保持项目事实一致的前提下适配不同论文主题。</p>
-          <div className="module-tags">
-            <span>结构化填写</span>
-            <span>事实约束</span>
-            <span>导入导出</span>
-          </div>
-          <div className="module-link">
-            整理项目经验 <ArrowRight size={17} />
           </div>
         </Link>
       </div>
@@ -171,13 +153,6 @@ export function Home() {
           配置真实模型 <ArrowRight size={15} />
         </Link>
       </section>
-      <div className="security-footer">
-        <ShieldCheck size={18} />
-        <p>
-          请勿输入客户信息、账户数据、生产配置或未授权内部材料。真实模式下，内容将发送至你配置的 AI
-          服务商。刷新页面会清除全部会话数据。
-        </p>
-      </div>
     </>
   );
 }

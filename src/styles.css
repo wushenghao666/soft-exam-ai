@@ -583,7 +583,7 @@ footer a {
 }
 .module-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
 }
 .module-card {
@@ -1051,6 +1051,7 @@ details[open] > summary {
 .markdown table {
   display: block;
   overflow: auto;
+  max-width: 100%;
   border-collapse: collapse;
 }
 .markdown td,

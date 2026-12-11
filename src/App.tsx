@@ -1,12 +1,11 @@
 import { Component, Suspense, lazy, type ReactNode } from 'react';
-import { HashRouter, Routes, Route, Link } from 'react-router-dom';
+import { HashRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import { SessionProvider } from './stores/Session';
 import { AppLayout } from './layouts/AppLayout';
 import { Home } from './pages/Home';
 const Settings = lazy(() => import('./pages/Settings').then((m) => ({ default: m.Settings })));
 const CasePage = lazy(() => import('./pages/Case').then((m) => ({ default: m.CasePage })));
 const EssayPage = lazy(() => import('./pages/Essay').then((m) => ({ default: m.EssayPage })));
-const TemplatePage = lazy(() => import('./pages/Template').then((m) => ({ default: m.TemplatePage })));
 const Help = lazy(() => import('./pages/Help').then((m) => ({ default: m.Help })));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -43,7 +42,7 @@ export default function App() {
                 <Route index element={<Home />} />
                 <Route path="case" element={<CasePage />} />
                 <Route path="essay" element={<EssayPage />} />
-                <Route path="template" element={<TemplatePage />} />
+                <Route path="template" element={<Navigate to="/essay?tab=template" replace />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="help" element={<Help />} />
                 <Route
@@ -51,7 +50,7 @@ export default function App() {
                   element={
                     <div className="empty">
                       <h1>页面不存在</h1>
-                      <Link to="/">返回学习工作台</Link>
+                      <Link to="/">返回首页</Link>
                     </div>
                   }
                 />

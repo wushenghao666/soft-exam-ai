@@ -5,16 +5,7 @@ import { useSession } from '../stores/Session';
 import { templateSections, type TemplateCheck } from '../schemas';
 import { demoTemplate } from '../fixtures/demo';
 import { download, importTemplate, templateMarkdown, readTextFile } from '../utils/text';
-import {
-  PageHeading,
-  Panel,
-  Field,
-  Notice,
-  Button,
-  GenerateButton,
-  Empty,
-  confirmReplace,
-} from '../components/ui';
+import { Panel, Field, Notice, Button, GenerateButton, Empty, confirmReplace } from '../components/ui';
 import { CheckResult } from '../components/Results';
 import { emptyTemplate } from '../schemas';
 
@@ -59,27 +50,26 @@ export function TemplatePage() {
   };
   return (
     <>
-      <PageHeading
-        eyebrow="PROJECT TEMPLATE"
-        title="让项目经验，成为写作的底座"
-        description="把背景、职责、架构和实践整理成一份模板。只复用事实，不编造经历。"
-        children={
-          <Button
-            kind="secondary"
-            disabled={s.busy}
-            onClick={() => {
-              if (confirmReplace(filled > 0)) {
-                s.setTemplate(structuredClone(demoTemplate));
-                invalidate();
-              }
-            }}
-          >
-            填入虚构示例
-          </Button>
-        }
-      />
+      <div className="section-title">
+        <div>
+          <h2>项目模板</h2>
+          <p>整理项目背景、个人职责、技术架构和实施经验，用于不同主题的论文写作。</p>
+        </div>
+        <Button
+          kind="secondary"
+          disabled={s.busy}
+          onClick={() => {
+            if (confirmReplace(filled > 0)) {
+              s.setTemplate(structuredClone(demoTemplate));
+              invalidate();
+            }
+          }}
+        >
+          填入虚构示例
+        </Button>
+      </div>
       <Notice tone="warn">
-        请勿填写银行客户信息、账户数据、生产配置、内部接口密钥、未公开架构或未授权内部文档。仅使用已授权、脱敏材料；模拟项目必须明确标记。模板不会自动保存，刷新前请主动导出。
+        请勿填写个人敏感信息、账户数据、生产配置、内部接口密钥、未公开架构或未授权内部文档。仅使用已授权、脱敏材料；模拟项目必须明确标记。模板不会自动保存，刷新前请主动导出。
       </Notice>
       <div className="template-toolbar">
         <div className="tabs" role="tablist">

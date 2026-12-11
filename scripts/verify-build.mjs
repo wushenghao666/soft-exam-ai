@@ -41,13 +41,14 @@ try {
       '案例生成结果横向溢出',
     );
     await page.screenshot({ path: `docs/screenshots/production-${width}.png`, fullPage: true });
-    await page.getByRole('link', { name: /^项目模板/ }).click();
+    await page.getByRole('link', { name: '论文训练', exact: true }).click();
+    await page.getByRole('tab', { name: '项目模板', exact: true }).click();
     await page.getByRole('button', { name: '填入虚构示例', exact: true }).click();
     await page.getByRole('link', { name: '按模板写参考论文', exact: true }).click();
     await page.getByLabel('论文题目', { exact: true }).fill('论软件架构演化及其应用');
     await page.getByLabel('完整论述要求（每行一项）').fill('介绍项目职责\n分析演化动因\n说明实施与验证');
     await page.getByRole('button', { name: '生成完整参考论文', exact: true }).click();
-    await page.getByText('原创演示参考论文。项目完全虚构，非真实银行系统，不构成官方范文。').waitFor();
+    await page.getByText('原创演示参考论文，项目为虚构模拟。').waitFor();
     assert.ok(
       await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
       '参考论文 Markdown 横向溢出',

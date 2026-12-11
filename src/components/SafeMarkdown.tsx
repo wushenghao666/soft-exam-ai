@@ -1,8 +1,10 @@
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 export default function SafeMarkdown({ text }: { text: string }) {
   return (
     <ReactMarkdown
       skipHtml
+      remarkPlugins={[remarkGfm]}
       urlTransform={(url) => {
         const safe = defaultUrlTransform(url);
         return /^https?:\/\//i.test(safe) ? safe : '';

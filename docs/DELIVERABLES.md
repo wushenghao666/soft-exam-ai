@@ -21,15 +21,15 @@
 | 创新成果申报材料                  | `docs/INNOVATION.md`                                                        | 建设背景、创新点、预期效益、推广                 |
 | 页面演示截图                      | `docs/screenshots/`                                                         | 实际浏览器生成；不含真实 Key                     |
 | 演示脚本与解说词                  | `docs/DEMO_SCRIPT.md`                                                       | 分镜、操作路线、解说                             |
-| 演示视频                          | `docs/demo/soft-exam-ai-demo.webm`                                          | 3 分 47 秒，中文字幕，无音轨                     |
+| 演示视频                          | `docs/demo/soft-exam-ai-demo.webm`                                          | 3 分 56.84 秒，中文字幕，无音轨                  |
 | 视频录制脚本                      | `scripts/record-demo.mjs`                                                   | 可复现原创演示                                   |
 | 自动化测试源码                    | `tests/`、`e2e/`、`scripts/verify-build.mjs`                                | 单元、集成、浏览器、生产构建                     |
-| 本地验收结果                      | `docs/TEST_REPORT.md`                                                       | 58 项单元/集成、16 项浏览器测试及边界            |
+| 本地验收结果                      | `docs/TEST_REPORT.md`                                                       | 单元/集成、桌面与移动浏览器测试及边界            |
 | 真实接口及公网验收                | `docs/LIVE_VERIFICATION.md`                                                 | Paratera 真实测试、公网访问与已知限制            |
 | 实施清单                          | `docs/IMPLEMENTATION.md`                                                    | 实施状态与未完成审批                             |
-| 内容与服务商来源                  | `docs/SOURCES.md`                                                           | 原创题、授权题库及接口参考                       |
+| 内容与服务商来源                  | `docs/SOURCES.md`                                                           | 用户提供真题、原创演示及接口参考                 |
 | Git 传输受限时的官方 API 发布工具 | `scripts/publish-api.mjs`                                                   | 使用现有 gh 登录态，仅内存读取凭据，核对对象哈希 |
 
 `node_modules/`、`test-results/`、`playwright-report/` 是依赖或运行生成目录，不是源码交付必需部分。公开仓库不包含用户密钥、作答或项目模板历史。
 
-完整历年真题未预置：目前使用原创模拟题，并支持用户导入有使用权限的题库。官方考试要求、单位审批、材料权利与 AI 内容质量仍需人工核对。
+内置用户提供的一道案例、四道论文题，另有原创固定演示；支持用户导入有使用权限的题库。项目模板位于论文训练内。

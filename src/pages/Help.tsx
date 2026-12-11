@@ -1,5 +1,4 @@
-import { Link } from 'react-router-dom';
-import { PageHeading, Panel, Notice } from '../components/ui';
+import { PageHeading, Panel } from '../components/ui';
 
 export function Help() {
   return (
@@ -50,7 +49,7 @@ export function Help() {
             ],
             [
               '如何选择历年真题？',
-              '案例和论文页面支持授权题库 JSON 本地导入、来源及年份声明、下拉选题与一键填入；下载格式示例后替换为你有权使用的完整题目。未取得完整真题转载授权，因此内置仅有原创模拟，不复制商业平台材料，不把回忆版冒充官方真题。导入题库仅保留当前页面内存。',
+              '案例页面内置空气质量监测与计算题，论文页面内置数据湖、AI 运维、大模型幻觉和 RAG 四道题。选择题目后点击“填入所选题目”，也可导入 JSON 题库。项目模板位于论文训练的“项目模板”标签中。',
             ],
             [
               '项目事实约束能完全避免幻觉吗？',
@@ -76,35 +75,14 @@ export function Help() {
           ))}
         </Panel>
       </div>
-      <Notice tone="warn">
-        本项目是个人开源备考辅助工具，不属于中国农业银行官方产品，不使用该行官方 Logo 或标识。AI
-        结果仅供学习参考，不保证考试通过，不代替真实项目经历。
-      </Notice>
-      <Panel title="公开发布与后续建设">
-        <p>
-          源代码、使用手册、创新申报材料、测试报告和演示视频已在开源仓库公开。在线体验不提供共享 API
-          Key；每位使用者自行配置服务商，密钥仅保留在当前页面内存。
-        </p>
-        <p>
-          第一版不包含登录、错题集、历史记录、数据库、收费或后台管理。后续可评估本地加密存储、多模板管理、多模型评分一致性与真题授权题库。
-        </p>
-        <div className="action-row">
-          <a
-            className="button secondary"
-            href="https://github.com/wushenghao666/soft-exam-ai"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            开源仓库与交付材料
-          </a>
-          <Link className="button secondary" to="/settings">
-            配置模型
-          </Link>
-          <Link className="button secondary" to="/template">
-            整理项目模板
-          </Link>
-        </div>
-      </Panel>
+      <a
+        className="inline-link"
+        href="https://github.com/wushenghao666/soft-exam-ai"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        开源仓库
+      </a>
     </>
   );
 }

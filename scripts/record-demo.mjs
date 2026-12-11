@@ -56,7 +56,7 @@ try {
   await page.locator('main h1').waitFor();
   await caption(
     '智考领航 · SoftExam AI',
-    '软考案例与论文的轻量学习助手。个人创新项目，非中国农业银行官方产品。',
+    '软考案例与论文的轻量学习助手。案例分析与论文训练，围绕专业备考流程展开。',
     16,
   );
   await caption(
@@ -74,10 +74,17 @@ try {
   await page.getByLabel('API Base URL').scrollIntoViewIfNeeded();
   await caption(
     '内存状态与安全边界',
-    '不保存密钥；不上传银行客户信息、生产配置或未授权内部材料。直连仍受 CORS 限制。',
+    '不保存密钥；只使用公开、脱敏或获授权的学习材料。浏览器直连受服务商 CORS 策略限制。',
     14,
   );
   await page.getByRole('link', { name: '案例分析', exact: true }).click();
+  await page.getByRole('button', { name: '填入所选题目', exact: true }).click();
+  await page.getByRole('cell', { name: '可用性', exact: true }).waitFor();
+  await caption(
+    '内置真题 · 直接进入练习',
+    '空气质量监测案例保留完整需求和表格；论文内置数据湖、AI 运维、幻觉应对与 RAG 四道题。',
+    10,
+  );
   await page.getByRole('button', { name: '加载演示案例' }).click();
   await page.getByRole('button', { name: '开始自主作答' }).waitFor();
   await page.locator('main').scrollIntoViewIfNeeded();
@@ -123,7 +130,7 @@ try {
     '结合原文评价切题性、技术论述、项目实践与结构，提供段落批注。此处是固定示例评价。',
     18,
   );
-  await page.getByRole('link', { name: /项目模板 特色/ }).click();
+  await page.getByRole('tab', { name: '项目模板', exact: true }).click();
   await page.getByRole('button', { name: '填入虚构示例', exact: true }).click();
   await page.getByRole('button', { name: '本地完整性检查' }).click();
   await page.screenshot({ path: 'docs/screenshots/template-filled.png', fullPage: true });
@@ -133,7 +140,6 @@ try {
     17,
   );
   await page.getByRole('link', { name: '按模板写参考论文' }).click();
-  await page.getByRole('button', { name: '填入原创论文题' }).click();
   await page.getByRole('button', { name: '生成论文提纲', exact: true }).click();
   await page.getByRole('heading', { name: '演示论文提纲' }).waitFor();
   await caption(
@@ -142,7 +148,7 @@ try {
     15,
   );
   await page.getByRole('button', { name: '生成完整参考论文', exact: true }).click();
-  await page.getByText('原创演示参考论文。项目完全虚构，非真实银行系统，不构成官方范文。').waitFor();
+  await page.getByText('原创演示参考论文，项目为虚构模拟。').waitFor();
   await page.getByRole('heading', { name: '论软件架构演化及其应用' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: 'docs/screenshots/essay-reference.png', fullPage: true });
   await caption(
@@ -156,10 +162,10 @@ try {
     '结果主动导出到本地；React 静态站点无需数据库。刷新清除本次状态，未来可扩展错题集与加密存储。',
     14,
   );
-  await page.getByRole('link', { name: '学习工作台', exact: true }).click();
+  await page.getByRole('link', { name: '首页', exact: true }).click();
   await caption(
     'AI 赋能学习，助力专业成长',
-    '源码、测试与交付材料已公开，GitHub Pages 已发布。使用者自行配置模型；不保证考试通过。',
+    '源码、测试与交付材料已公开，GitHub Pages 已发布。使用者自行配置模型，静态部署轻量便捷。',
     14,
   );
 } finally {
