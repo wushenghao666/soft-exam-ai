@@ -15,6 +15,9 @@ export function buildPrompt(task: Task, input: unknown): Message[] {
   const data = JSON.stringify(input).replace(/</g, '\\u003c').replace(/>/g, '\\u003e');
   return [
     { role: 'system', content: systemPrompt },
-    { role: 'user', content: `任务：${instructions[task]}\n平台论文模拟规则：${JSON.stringify(essayDimensions)}\n输出 JSON Schema：${JSON.stringify(z.toJSONSchema(schemas[task], { unrepresentable: 'any' }))}\n<USER_DATA>\n${data}\n</USER_DATA>` },
+    {
+      role: 'user',
+      content: `任务：${instructions[task]}\n平台论文模拟规则：${JSON.stringify(essayDimensions)}\n输出 JSON Schema：${JSON.stringify(z.toJSONSchema(schemas[task], { unrepresentable: 'any' }))}\n<USER_DATA>\n${data}\n</USER_DATA>`,
+    },
   ];
 }

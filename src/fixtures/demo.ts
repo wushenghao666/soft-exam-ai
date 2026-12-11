@@ -1,27 +1,79 @@
 import {
-  caseSchema, caseEvaluationSchema, essayTopicSchema, essayEvaluationSchema,
-  templateSchema, essayDraftSchema, type TemplateCheck, type Task, type TaskOutput,
+  caseSchema,
+  caseEvaluationSchema,
+  essayTopicSchema,
+  essayEvaluationSchema,
+  templateSchema,
+  essayDraftSchema,
+  type TemplateCheck,
+  type Task,
+  type TaskOutput,
 } from '../schemas';
 import { essayDimensions } from '../constants/scoring';
 
 export const demoCase = caseSchema.parse({
   title: '社区便民服务平台的架构演进',
-  background: '某虚构软件团队建设社区便民服务平台，提供预约、订单、通知和运营报表。原系统采用单体分层架构，所有模块共享 PostgreSQL。活动开始时，预约流量突增，通知发送阻塞请求线程，报表查询影响交易响应。团队计划逐步演进，不能一次性停机重建。',
-  requirements: ['预约业务在高峰期保持可用，通知允许短暂延迟。', '避免重复预约，订单状态可追溯。', '报表可接受分钟级延迟，核心交易不能受报表查询干扰。'],
-  conditions: ['团队规模有限，现阶段不具备成熟的微服务运维体系。', '通知服务可按预约编号幂等处理；消息系统支持至少一次投递。', '系统没有跨地区部署要求，也未给出明确性能指标。'],
+  background:
+    '某虚构软件团队建设社区便民服务平台，提供预约、订单、通知和运营报表。原系统采用单体分层架构，所有模块共享 PostgreSQL。活动开始时，预约流量突增，通知发送阻塞请求线程，报表查询影响交易响应。团队计划逐步演进，不能一次性停机重建。',
+  requirements: [
+    '预约业务在高峰期保持可用，通知允许短暂延迟。',
+    '避免重复预约，订单状态可追溯。',
+    '报表可接受分钟级延迟，核心交易不能受报表查询干扰。',
+  ],
+  conditions: [
+    '团队规模有限，现阶段不具备成熟的微服务运维体系。',
+    '通知服务可按预约编号幂等处理；消息系统支持至少一次投递。',
+    '系统没有跨地区部署要求，也未给出明确性能指标。',
+  ],
   questions: [
-    { id: '1', prompt: '识别两个主要质量属性，说明对应的架构策略；分析是否应立即拆分为大量微服务。', maxScore: 9, knowledge: ['质量属性', '架构演化'],
-      reference: '质量属性包括性能与可用性。性能方面将通知异步化、报表读写分离或构建独立读模型；可用性方面隔离非关键服务、超时与降级。考虑团队能力及分布式复杂度，先建立模块边界并逐步抽离高负载或独立变化模块，不宜一次性拆成大量微服务。',
-      rubric: ['性能属性与具体瓶颈对应（2分）', '可用性及隔离/降级策略（2分）', '异步或读模型策略及解释（2分）', '结合团队条件分析渐进演化及权衡（3分）'],
-      explanation: '质量属性要与场景关联，而非只罗列名词。微服务不是解决一切性能问题的答案；要说明网络、数据一致性、部署监控的额外成本。可接受模块化单体作为过渡。考场版：先模块化，异步通知、交易报表隔离，再按边界渐进拆分。' },
-    { id: '2', prompt: '使用异步消息发送通知时，如何避免丢消息与重复通知？说明数据库事务与消息发布之间的一致性方案。', maxScore: 8, knowledge: ['分布式系统', '最终一致性'],
-      reference: '用本地事务同时保存业务状态和 outbox 事件，由投递任务重试发布并记录状态；消费端按预约编号与事件类型设置幂等键，通过唯一约束或去重表保证重复投递不产生重复副作用。失败重试、死信与监控辅助恢复。不能声称至少一次投递天然等于恰好一次处理。',
-      rubric: ['说明数据库与消息双写风险（2分）', '事务性 outbox 与重试机制（3分）', '消费幂等键/约束及重复处理（2分）', '死信/补偿/监控（1分）'],
-      explanation: '只说“加事务”不足以覆盖外部消息发布。Outbox 将业务与待发事件纳入同一本地事务，可能重复发布，故消费幂等仍必要。其他合理方案可包括有充分说明的事务消息机制。考场版：本地 outbox + 重试投递 + 消费幂等 + 故障监控。' },
-    { id: '3', prompt: '设计交易与报表的隔离方式，并指出缓存不能替代哪些数据一致性保障。', maxScore: 8, knowledge: ['数据架构', '数据库设计'],
-      reference: '对报表构建异步更新的独立读模型，或使用只读副本并限定复杂查询资源，允许分钟级延迟。监控同步延迟并向用户提示数据时点。预约唯一性应由数据库唯一约束与事务保障；缓存可降低读压力，但失效、穿透、并发更新会产生不一致，不能作为唯一正确性依据。',
-      rubric: ['交易与报表隔离方案（3分）', '解释延迟与一致性的权衡（2分）', '数据库唯一约束/事务保障（2分）', '缓存失效或并发风险（1分）'],
-      explanation: '题面明确报表容忍分钟级延迟，可采用最终一致的读模型；交易正确性要求不同。不要臆造吞吐量、提升比例。考场版：隔离读模型，标注延迟；关键约束落数据库，缓存仅辅助。' },
+    {
+      id: '1',
+      prompt: '识别两个主要质量属性，说明对应的架构策略；分析是否应立即拆分为大量微服务。',
+      maxScore: 9,
+      knowledge: ['质量属性', '架构演化'],
+      reference:
+        '质量属性包括性能与可用性。性能方面将通知异步化、报表读写分离或构建独立读模型；可用性方面隔离非关键服务、超时与降级。考虑团队能力及分布式复杂度，先建立模块边界并逐步抽离高负载或独立变化模块，不宜一次性拆成大量微服务。',
+      rubric: [
+        '性能属性与具体瓶颈对应（2分）',
+        '可用性及隔离/降级策略（2分）',
+        '异步或读模型策略及解释（2分）',
+        '结合团队条件分析渐进演化及权衡（3分）',
+      ],
+      explanation:
+        '质量属性要与场景关联，而非只罗列名词。微服务不是解决一切性能问题的答案；要说明网络、数据一致性、部署监控的额外成本。可接受模块化单体作为过渡。考场版：先模块化，异步通知、交易报表隔离，再按边界渐进拆分。',
+    },
+    {
+      id: '2',
+      prompt: '使用异步消息发送通知时，如何避免丢消息与重复通知？说明数据库事务与消息发布之间的一致性方案。',
+      maxScore: 8,
+      knowledge: ['分布式系统', '最终一致性'],
+      reference:
+        '用本地事务同时保存业务状态和 outbox 事件，由投递任务重试发布并记录状态；消费端按预约编号与事件类型设置幂等键，通过唯一约束或去重表保证重复投递不产生重复副作用。失败重试、死信与监控辅助恢复。不能声称至少一次投递天然等于恰好一次处理。',
+      rubric: [
+        '说明数据库与消息双写风险（2分）',
+        '事务性 outbox 与重试机制（3分）',
+        '消费幂等键/约束及重复处理（2分）',
+        '死信/补偿/监控（1分）',
+      ],
+      explanation:
+        '只说“加事务”不足以覆盖外部消息发布。Outbox 将业务与待发事件纳入同一本地事务，可能重复发布，故消费幂等仍必要。其他合理方案可包括有充分说明的事务消息机制。考场版：本地 outbox + 重试投递 + 消费幂等 + 故障监控。',
+    },
+    {
+      id: '3',
+      prompt: '设计交易与报表的隔离方式，并指出缓存不能替代哪些数据一致性保障。',
+      maxScore: 8,
+      knowledge: ['数据架构', '数据库设计'],
+      reference:
+        '对报表构建异步更新的独立读模型，或使用只读副本并限定复杂查询资源，允许分钟级延迟。监控同步延迟并向用户提示数据时点。预约唯一性应由数据库唯一约束与事务保障；缓存可降低读压力，但失效、穿透、并发更新会产生不一致，不能作为唯一正确性依据。',
+      rubric: [
+        '交易与报表隔离方案（3分）',
+        '解释延迟与一致性的权衡（2分）',
+        '数据库唯一约束/事务保障（2分）',
+        '缓存失效或并发风险（1分）',
+      ],
+      explanation:
+        '题面明确报表容忍分钟级延迟，可采用最终一致的读模型；交易正确性要求不同。不要臆造吞吐量、提升比例。考场版：隔离读模型，标注延迟；关键约束落数据库，缓存仅辅助。',
+    },
   ],
 });
 export const demoAnswers: Record<string, string> = {
@@ -30,42 +82,85 @@ export const demoAnswers: Record<string, string> = {
   '3': '报表用独立读模型，异步更新，可以接受分钟级延迟。预约唯一性由数据库唯一约束保障，缓存只加速查询。',
 };
 export const demoCaseEvaluation = caseEvaluationSchema.parse({
-  notice: '固定演示评分，基于内置示例作答，不评价你新输入的答案。非官方评分。', total: 18, maxTotal: 25,
+  notice: '固定演示评分，基于内置示例作答，不评价你新输入的答案。非官方评分。',
+  total: 18,
+  maxTotal: 25,
   summary: '示例抓住了性能隔离和渐进演化的关键，但消息与业务数据的双写一致性没有说明。',
   items: [
-    { id: '1', score: 7, maxScore: 9, status: '部分正确', covered: ['识别性能与可用性', '通知异步、报表隔离', '结合团队条件选择渐进演化'],
-      missing: ['超时、降级与故障隔离的具体措施'], errors: [], deductions: ['可用性策略仅有隔离，没有说明降级与超时（扣2分）'],
-      explanation: '答案中的“核心交易与通知隔离”方向正确，可进一步写出独立线程池、超时和降级，明确关键链路不依赖通知成功。',
-      suggestions: ['以质量属性场景描述刺激、响应和度量；没有题面指标时不要虚构数值'], reference: demoCase.questions[0].reference },
-    { id: '2', score: 5, maxScore: 8, status: '部分正确', covered: ['重试与死信告警', '消费端去重与唯一约束'],
+    {
+      id: '1',
+      score: 7,
+      maxScore: 9,
+      status: '部分正确',
+      covered: ['识别性能与可用性', '通知异步、报表隔离', '结合团队条件选择渐进演化'],
+      missing: ['超时、降级与故障隔离的具体措施'],
+      errors: [],
+      deductions: ['可用性策略仅有隔离，没有说明降级与超时（扣2分）'],
+      explanation:
+        '答案中的“核心交易与通知隔离”方向正确，可进一步写出独立线程池、超时和降级，明确关键链路不依赖通知成功。',
+      suggestions: ['以质量属性场景描述刺激、响应和度量；没有题面指标时不要虚构数值'],
+      reference: demoCase.questions[0].reference,
+    },
+    {
+      id: '2',
+      score: 5,
+      maxScore: 8,
+      status: '部分正确',
+      covered: ['重试与死信告警', '消费端去重与唯一约束'],
       missing: ['数据库提交成功但消息未发布的窗口', '事务性 outbox 方案'],
-      errors: [], deductions: ['缺少生产端事务性 outbox 机制（扣3分）'],
+      errors: [],
+      deductions: ['缺少生产端事务性 outbox 机制（扣3分）'],
       explanation: '消息队列重试只能帮助已进入队列的消息；数据库写成功但发送前崩溃仍会丢事件。',
-      suggestions: ['补充“同一本地事务写业务表与 outbox 表，再异步重试发布”'], reference: demoCase.questions[1].reference },
-    { id: '3', score: 6, maxScore: 8, status: '部分正确', covered: ['独立读模型与异步更新', '数据库唯一约束', '缓存只作为辅助'],
-      missing: ['读模型延迟监控与数据时点提示', '缓存失效与并发更新的具体风险'], errors: [],
+      suggestions: ['补充“同一本地事务写业务表与 outbox 表，再异步重试发布”'],
+      reference: demoCase.questions[1].reference,
+    },
+    {
+      id: '3',
+      score: 6,
+      maxScore: 8,
+      status: '部分正确',
+      covered: ['独立读模型与异步更新', '数据库唯一约束', '缓存只作为辅助'],
+      missing: ['读模型延迟监控与数据时点提示', '缓存失效与并发更新的具体风险'],
+      errors: [],
       deductions: ['缺少延迟监控（扣1分）', '未解释缓存风险（扣1分）'],
       explanation: '方案符合题面容忍报表延迟的条件，但要解释最终一致性的可观察性及缓存局限。',
-      suggestions: ['明确数据截至时间；说明缓存与数据库不一致时以数据库为准'], reference: demoCase.questions[2].reference },
+      suggestions: ['明确数据截至时间；说明缓存与数据库不一致时以数据库为准'],
+      reference: demoCase.questions[2].reference,
+    },
   ],
-  studyAdvice: ['复习事务性 outbox 与消费幂等的关系', '用“质量属性—场景—策略—权衡”组织答案', '区分报表最终一致与交易唯一性约束'],
+  studyAdvice: [
+    '复习事务性 outbox 与消费幂等的关系',
+    '用“质量属性—场景—策略—权衡”组织答案',
+    '区分报表最终一致与交易唯一性约束',
+  ],
 });
 export const demoTopic = essayTopicSchema.parse({
   title: '论软件架构演化及其应用',
   background: '软件系统随着业务变化不断演进，架构师需在可用性、可维护性、交付成本与组织能力之间作出权衡。',
-  requirements: ['概要介绍参与的项目及本人职责。', '结合项目说明架构演化动因、质量属性和方案权衡。', '论述演进步骤、关键技术问题、验证方法及经验教训。'],
+  requirements: [
+    '概要介绍参与的项目及本人职责。',
+    '结合项目说明架构演化动因、质量属性和方案权衡。',
+    '论述演进步骤、关键技术问题、验证方法及经验教训。',
+  ],
   knowledge: ['架构演化', '质量属性', '模块化', '异步消息', '架构权衡'],
   outline: ['摘要', '项目背景与个人职责', '演化动因及方案权衡', '渐进实施与关键问题', '验证效果与经验总结'],
   tips: ['原创模拟题，非官方真题', '以真实脱敏或明确标记的模拟材料论述', '不要编造性能指标或个人贡献'],
 });
 export const demoTemplate = templateSchema.parse({
-  version: 1, factMode: 'simulated', name: '社区便民服务平台', industry: '公共便民服务（虚构模拟）',
-  background: '原平台采用单体分层架构，共享 PostgreSQL。预约、通知和报表耦合，活动高峰时通知阻塞请求，报表查询争用资源。',
+  version: 1,
+  factMode: 'simulated',
+  name: '社区便民服务平台',
+  industry: '公共便民服务（虚构模拟）',
+  background:
+    '原平台采用单体分层架构，共享 PostgreSQL。预约、通知和报表耦合，活动高峰时通知阻塞请求，报表查询争用资源。',
   goals: '降低非关键链路对核心预约的影响，明确模块边界，支持后续渐进演进。',
-  period: '2025年3月至2025年9月（模拟）', scale: '单区域部署，不提供真实用户量或吞吐量指标',
-  team: '由开发、测试与运维协作组成，人数未设定', role: '系统架构设计负责人（模拟）',
+  period: '2025年3月至2025年9月（模拟）',
+  scale: '单区域部署，不提供真实用户量或吞吐量指标',
+  team: '由开发、测试与运维协作组成，人数未设定',
+  role: '系统架构设计负责人（模拟）',
   responsibilities: '分析质量属性、组织方案评审、定义模块边界、设计消息一致性与验证方案。',
-  scenarios: '社区活动预约、订单跟踪、通知、运营统计', modules: '预约、订单、通知、报表',
+  scenarios: '社区活动预约、订单跟踪、通知、运营统计',
+  modules: '预约、订单、通知、报表',
   functional: '预约提交与取消、状态查询、消息通知、统计查询',
   nonfunctional: '核心预约可用；通知允许短暂延迟；报表允许分钟级延迟；预约不得重复。',
   businessChallenges: '高峰突发流量；非关键流程影响核心交易；团队微服务经验不足。',
@@ -74,9 +169,11 @@ export const demoTemplate = templateSchema.parse({
   application: '预约与订单同步协作，通知异步处理，报表使用独立读模型。',
   data: 'PostgreSQL 保存核心业务与 outbox；独立报表表按事件更新。',
   deployment: '单区域部署；主应用、通知工作进程与读模型更新进程独立运行。',
-  stack: 'Java、Spring Boot、PostgreSQL、RabbitMQ、Redis', database: 'PostgreSQL',
+  stack: 'Java、Spring Boot、PostgreSQL、RabbitMQ、Redis',
+  database: 'PostgreSQL',
   middleware: 'RabbitMQ 用于异步事件；Redis 用于非关键读缓存。',
-  patterns: '模块化单体、分层架构、发布订阅、事务性 outbox', decisions: '没有直接拆成大量微服务；先隔离瓶颈并完善可观测性。',
+  patterns: '模块化单体、分层架构、发布订阅、事务性 outbox',
+  decisions: '没有直接拆成大量微服务；先隔离瓶颈并完善可观测性。',
   challenges: '业务提交与消息发布的双写一致性、重复投递、报表更新延迟。',
   designProcess: '识别质量属性场景，比较大规模微服务拆分与渐进模块化方案，通过评审确定分阶段实施。',
   solutions: '同一本地事务写业务状态与 outbox，后台重试投递；消费者按预约编号与事件类型幂等。',
@@ -136,18 +233,45 @@ Redis 仅用于非关键读缓存。预约唯一性由 PostgreSQL 的唯一约�
 
 异步化也不只是引入消息中间件，而是同时处理一致性、幂等、故障恢复与可观测性。我们仍需完善读模型积压时的提示和处置机制，并持续检查模块依赖是否重新耦合。本文所有项目事实均来自虚构模板；缺少量化证据的部分明确标注，不将期望收益当作已经取得的成果。`;
 export const demoEssayEvaluation = essayEvaluationSchema.parse({
-  notice: '固定演示评价，仅对应内置示例论文，不对任意新输入进行在线批改。规则为平台自定，非官方。', total: 59, maxTotal: 75,
+  notice: '固定演示评价，仅对应内置示例论文，不对任意新输入进行在线批改。规则为平台自定，非官方。',
+  total: 59,
+  maxTotal: 75,
   summary: '示例切题、演化路径清晰，能够解释一致性权衡；量化验证证据缺失，读模型故障处置还可展开。',
   dimensions: essayDimensions.map((d, i) => ({
-    ...d, score: [13, 8, 12, 11, 8, 7][i],
-    reason: ['覆盖主要要求，演化取舍明确。', '职责清楚，项目规模信息有限。', 'outbox 与幂等解释合理。', '有故障验证但缺少度量依据。', '未编造指标，待补充项明确。', '结构完整，可压缩背景并加强重点。'][i],
-    evidence: [i === 2 ? 'RabbitMQ 的至少一次投递与业务恰好一次处理不是同一概念。' : '模板没有提供性能提升比例、峰值吞吐量或恢复时间的实测数据，'],
+    ...d,
+    score: [13, 8, 12, 11, 8, 7][i],
+    reason: [
+      '覆盖主要要求，演化取舍明确。',
+      '职责清楚，项目规模信息有限。',
+      'outbox 与幂等解释合理。',
+      '有故障验证但缺少度量依据。',
+      '未编造指标，待补充项明确。',
+      '结构完整，可压缩背景并加强重点。',
+    ][i],
+    evidence: [
+      i === 2
+        ? 'RabbitMQ 的至少一次投递与业务恰好一次处理不是同一概念。'
+        : '模板没有提供性能提升比例、峰值吞吐量或恢复时间的实测数据，',
+    ],
     suggestions: ['根据已有授权材料补充验证依据，不得为了完整性虚构数据。'],
   })),
-  coverage: demoTopic.requirements.map((requirement) => ({ requirement, status: '部分正确', reason: '示例已涉及该要求，但实践证据深度仍可提升。' })),
-  annotations: [{ quote: '我们仍需完善读模型积压时的提示和处置机制', issue: '指出问题但没有展开后续验证计划。', revision: '后续应基于已有系统能力明确积压告警、数据时点提示和恢复验证步骤；尚未实施的措施应标记为改进计划。' }],
+  coverage: demoTopic.requirements.map((requirement) => ({
+    requirement,
+    status: '部分正确',
+    reason: '示例已涉及该要求，但实践证据深度仍可提升。',
+  })),
+  annotations: [
+    {
+      quote: '我们仍需完善读模型积压时的提示和处置机制',
+      issue: '指出问题但没有展开后续验证计划。',
+      revision:
+        '后续应基于已有系统能力明确积压告警、数据时点提示和恢复验证步骤；尚未实施的措施应标记为改进计划。',
+    },
+  ],
   risks: ['缺少经验证的量化数据，但不应虚构补齐', '篇幅为演示材料，实际写作长度以考试通知和训练目标为准'],
-  contradictions: [], outline: demoTopic.outline, advice: ['以“动因—方案—实施—验证—反思”组织论述', '区分已实现事实与后续计划'],
+  contradictions: [],
+  outline: demoTopic.outline,
+  advice: ['以“动因—方案—实施—验证—反思”组织论述', '区分已实现事实与后续计划'],
 });
 export const demoDraft = essayDraftSchema.parse({
   stages: [
@@ -159,23 +283,48 @@ export const demoDraft = essayDraftSchema.parse({
     { title: '生成参考内容', detail: '本地演示直接加载预置原创论文，不代表在线模型推理。' },
     { title: '复核一致性', detail: '名称、周期、角色、架构与技术栈保持模板一致；所有事实为模拟。' },
   ],
-  missing: ['量化测试结果与度量依据（模板未提供）'], outline: demoTopic.outline,
+  missing: ['量化测试结果与度量依据（模板未提供）'],
+  outline: demoTopic.outline,
   markdown: demoEssay,
-  consistency: ['项目名称一致', '周期一致：2025年3月至9月', '本人职责一致', '技术栈/架构一致', '没有虚构量化实施效果'],
+  consistency: [
+    '项目名称一致',
+    '周期一致：2025年3月至9月',
+    '本人职责一致',
+    '技术栈/架构一致',
+    '没有虚构量化实施效果',
+  ],
 });
 const demoCheck: TemplateCheck = {
   summary: '固定演示检查：模拟模板具备架构演化论文所需主要材料。',
-  missing: ['量化测试结果与度量依据'], contradictions: [],
+  missing: ['量化测试结果与度量依据'],
+  contradictions: [],
   suggestions: ['真实项目模式下仅补充已授权、脱敏事实', '明确报表积压故障的处置与验证过程'],
 };
 export function demoOutput<T extends Task>(task: T): TaskOutput<T> {
   const values = {
-    'case-generate': demoCase, 'case-reference': demoCase, 'case-evaluate': demoCaseEvaluation,
-    'essay-topic': demoTopic, 'essay-evaluate': demoEssayEvaluation, 'template-extract': demoTemplate,
-    'template-check': demoCheck, 'essay-consistency': demoCheck, 'essay-reference': demoDraft,
-    'essay-outline': { ...demoDraft, markdown: `# 演示论文提纲\n\n${demoTopic.outline.map((v, i) => `## ${i + 1}. ${v}\n围绕模板已有事实展开，不补造缺失指标。`).join('\n\n')}` },
-    'essay-section': { ...demoDraft, markdown: '## 演示章节：方案权衡\n\n团队缺乏成熟微服务运维经验，因此先以模块化单体形成稳定边界，再抽离通知与报表。该策略减少一次性改造风险，但仍需完善模块依赖治理与可观测性。' },
-    'essay-revise': { ...demoDraft, markdown: '## 演示改写段落\n\n事务性 outbox 将业务状态与待发事件纳入同一本地事务，降低提交成功而事件未发布的风险。后台任务重试投递可能产生重复，因此消费者仍需以预约编号和事件类型实现幂等。' },
+    'case-generate': demoCase,
+    'case-reference': demoCase,
+    'case-evaluate': demoCaseEvaluation,
+    'essay-topic': demoTopic,
+    'essay-evaluate': demoEssayEvaluation,
+    'template-extract': demoTemplate,
+    'template-check': demoCheck,
+    'essay-consistency': demoCheck,
+    'essay-reference': demoDraft,
+    'essay-outline': {
+      ...demoDraft,
+      markdown: `# 演示论文提纲\n\n${demoTopic.outline.map((v, i) => `## ${i + 1}. ${v}\n围绕模板已有事实展开，不补造缺失指标。`).join('\n\n')}`,
+    },
+    'essay-section': {
+      ...demoDraft,
+      markdown:
+        '## 演示章节：方案权衡\n\n团队缺乏成熟微服务运维经验，因此先以模块化单体形成稳定边界，再抽离通知与报表。该策略减少一次性改造风险，但仍需完善模块依赖治理与可观测性。',
+    },
+    'essay-revise': {
+      ...demoDraft,
+      markdown:
+        '## 演示改写段落\n\n事务性 outbox 将业务状态与待发事件纳入同一本地事务，降低提交成功而事件未发布的风险。后台任务重试投递可能产生重复，因此消费者仍需以预约编号和事件类型实现幂等。',
+    },
   };
   return values[task] as TaskOutput<T>;
 }
