@@ -36,7 +36,11 @@ const api = async (method, path, payload) => {
     try {
       return await request(method, path, payload);
     } catch (error) {
-      if (attempt >= 3 || !/timeout|reset|EOF|502|503|504/i.test(error.message)) throw error;
+      if (
+        attempt >= 3 ||
+        !/timeout|timed? out|reset|EOF|wsarecv|connection.*fail|502|503|504/i.test(error.message)
+      )
+        throw error;
       console.log(`Retrying transient API transport failure (${attempt + 1}/3)`);
       await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     }
