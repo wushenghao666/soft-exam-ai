@@ -50,6 +50,7 @@ export function CasePage() {
   const [inputMethod, setInputMethod] = useState<InputMethod>('structured');
   const [fullText, setFullText] = useState('');
   const [defaultScore, setDefaultScore] = useState(10);
+  const [subject, setSubject] = useState('软考');
   const [areas, setAreas] = useState(['软件架构设计', '质量属性']);
   const [difficulty, setDifficulty] = useState('中等');
   const [scenario, setScenario] = useState('社区便民服务平台（模拟）');
@@ -102,7 +103,7 @@ export function CasePage() {
         return;
       }
       const value = await s.execute('case-generate', {
-        subject: '系统架构设计师',
+        subject: subject.trim() || '软考',
         knowledge: areas,
         difficulty,
         scenario,
@@ -214,6 +215,14 @@ export function CasePage() {
         >
           {source === 'ai' ? (
             <>
+              <Field label="考试科目">
+                <input
+                  maxLength={100}
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="填写本次训练的软考科目"
+                />
+              </Field>
               <div className="field">
                 <span>
                   考查知识点 <small>可多选</small>

@@ -76,7 +76,7 @@ export function AppLayout() {
                 智考领航
               </Link>
             )}
-            <div className="breadcrumb">系统架构设计师</div>
+            <div className="breadcrumb">软考备考</div>
           </div>
           <div className="topbar-actions">
             <span className={`mode-pill ${s.demo ? '' : 'live'}`}>

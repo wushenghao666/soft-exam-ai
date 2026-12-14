@@ -92,7 +92,7 @@ export function TopicDialog({
         )}
       </div>
       <div className="dialog-footer">
-        <span className="muted">系统架构设计师 · 专注一题，逐步提升</span>
+        <span className="muted">专注一题，逐步提升</span>
         <Button onClick={busy ? cancel : onConfirm}>{busy ? '停止生成' : '确认题目'}</Button>
       </div>
     </dialog>

@@ -46,6 +46,7 @@ export function EssayPage() {
   const [manual, setManual] = useState<EssayTopic>(blankTopic);
   const [inputMethod, setInputMethod] = useState<InputMethod>('structured');
   const [fullText, setFullText] = useState('');
+  const [subject, setSubject] = useState('软考');
   const [theme, setTheme] = useState(essayThemes[0]);
   const [difficulty, setDifficulty] = useState('中等');
   const [direction, setDirection] = useState('企业级应用架构');
@@ -98,7 +99,7 @@ export function EssayPage() {
       selectTopic(result.data, '自主输入题目');
     } else {
       const result = await s.execute('essay-topic', {
-        subject: '系统架构设计师',
+        subject: subject.trim() || '软考',
         theme,
         difficulty,
         direction,
@@ -229,12 +230,27 @@ export function EssayPage() {
         >
           {source === 'ai' ? (
             <>
+              <Field label="考试科目">
+                <input
+                  maxLength={100}
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="填写本次训练的软考科目"
+                />
+              </Field>
               <Field label="论文主题">
-                <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+                <input
+                  list="essay-themes"
+                  maxLength={500}
+                  value={theme}
+                  onChange={(e) => setTheme(e.target.value)}
+                  placeholder="填写论文主题，或选择常用主题"
+                />
+                <datalist id="essay-themes">
                   {essayThemes.map((v) => (
-                    <option key={v}>{v}</option>
+                    <option key={v} value={v} />
                   ))}
-                </select>
+                </datalist>
               </Field>
               <div className="form-grid">
                 <Field label="难度">

@@ -8,6 +8,7 @@ describe('React 流程集成', () => {
     window.location.hash = '#/';
     render(<App />);
     expect(screen.getByRole('heading', { name: /让每一次练习/ })).toBeInTheDocument();
+    expect(screen.getByText('面向所有软考考生的 AI 备考辅助平台')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '开始案例练习' })).toHaveAttribute('href', '#/case');
     expect(screen.getByRole('link', { name: '进入论文训练' }).className).toBe(
       screen.getByRole('link', { name: '开始案例练习' }).className,
@@ -20,6 +21,10 @@ describe('React 流程集成', () => {
     vi.stubGlobal('fetch', vi.fn());
     render(<App />);
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('考试科目'), {
+      target: { value: '软件设计师' },
+    });
+    expect(screen.getByLabelText('考试科目')).toHaveValue('软件设计师');
     expect(screen.getAllByRole('radio')).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: '确认题目' }));
     await waitFor(() => expect(screen.getByText('社区便民服务平台的架构演进')).toBeInTheDocument());
@@ -41,6 +46,19 @@ describe('React 流程集成', () => {
     fireEvent.click(screen.getByRole('button', { name: '展开导航栏' }));
     expect(screen.getByRole('navigation', { name: '主要导航' })).toBeInTheDocument();
   });
+  it('论文命题支持自由填写软考科目与主题', async () => {
+    window.location.hash = '#/essay';
+    render(<App />);
+    expect(await screen.findByRole('dialog', {}, { timeout: 10000 })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('考试科目'), {
+      target: { value: '信息系统项目管理师' },
+    });
+    fireEvent.change(screen.getByLabelText('论文主题'), {
+      target: { value: '论项目沟通管理' },
+    });
+    expect(screen.getByLabelText('考试科目')).toHaveValue('信息系统项目管理师');
+    expect(screen.getByLabelText('论文主题')).toHaveValue('论项目沟通管理');
+  }, 15000);
   it('模板基础检查不调用 AI', async () => {
     window.location.hash = '#/template';
     vi.stubGlobal('fetch', vi.fn());

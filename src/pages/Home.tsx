@@ -24,7 +24,7 @@ export function Home() {
         <div className="hero-copy">
           <div className="hero-badge">
             <span className="dot" />
-            面向系统架构设计师的 AI 备考辅助平台
+            面向所有软考考生的 AI 备考辅助平台
           </div>
           <h1>
             让每一次练习，

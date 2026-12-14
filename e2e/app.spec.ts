@@ -16,6 +16,8 @@ test('选题大弹窗、键盘关闭与单一操作入口', async ({ page }, tes
   await page.goto('/#/case');
   const dialog = page.getByRole('dialog');
   await expect(dialog).toBeVisible();
+  await page.getByLabel('考试科目', { exact: true }).fill('软件设计师');
+  await expect(page.getByLabel('考试科目', { exact: true })).toHaveValue('软件设计师');
   await expect(dialog.getByRole('radio')).toHaveCount(3);
   await expect(dialog.getByRole('button', { name: '确认题目', exact: true })).toHaveCount(1);
   await expect(page.getByRole('button', { name: '填入真题', exact: true })).toHaveCount(0);
@@ -218,6 +220,7 @@ test('导入题库与项目模板、刷新清除', async ({ page }) => {
 test('真实模式模拟接口、单题请求、异常和取消', async ({ page }) => {
   let responseMode = 'ok';
   let requestedQuestions: number | undefined;
+  let generatedSubject: string | undefined;
   await page.route('https://api.test.example/**', async (route) => {
     if (responseMode === '401' || responseMode === '404') {
       await route.fulfill({ status: Number(responseMode), body: 'error' });
@@ -231,6 +234,7 @@ test('真实模式模拟接口、单题请求、异常和取消', async ({ page 
     const request = route.request().postDataJSON() as { messages: { content: string }[] };
     const isConnection = request.messages.some((m) => m.content === 'Reply with OK.');
     const prompt = request.messages.map((m) => m.content).join('\n');
+    if (prompt.includes('"subject":"软件设计师"')) generatedSubject = '软件设计师';
     let text = isConnection ? 'OK' : JSON.stringify(demoCase);
     if (prompt.includes('"answers"')) {
       requestedQuestions = 1;
@@ -272,7 +276,9 @@ test('真实模式模拟接口、单题请求、异常和取消', async ({ page 
   }
   responseMode = 'ok';
   await page.getByRole('link', { name: '案例分析', exact: true }).click();
+  await page.getByLabel('考试科目', { exact: true }).fill('软件设计师');
   await confirm(page);
+  expect(generatedSubject).toBe('软件设计师');
   await page.getByLabel('问题 1 作答', { exact: true }).fill('架构设计答案');
   await page.getByRole('button', { name: '批改当前小题' }).click();
   await expect(page.locator('.score-summary')).toBeVisible();
