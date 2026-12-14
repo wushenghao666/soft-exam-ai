@@ -24,7 +24,26 @@
 
 内置一道空气质量监测案例题，以及数据湖、AI 运维、大模型幻觉、检索增强生成四道论文题。「论文训练 → 模板写作」整合模板编辑与论文生成；首次使用时弹窗引导补充项目名称、建设背景、本人角色和整体架构。两类题目均支持结构化表单与整段题面输入。
 
-![案例评价](docs/screenshots/case-grading.png)
+## 当前版本更新 · 2026-12-14
+
+- 案例和论文通过大弹窗选择「AI 出题」「自主输入题目」「预置真题」。
+- 作答采用宽幅单栏布局，案例逐个小题切换、批改和生成参考答案，导航支持收起。
+- 自主输入支持结构化表单、整段文本以及 TXT/Markdown 文件导入。
+- 「模板写作」在同一页面完成项目材料填写、检查、提纲和参考论文生成，弹窗引导补齐核心字段。
+- 本地演示模式展示演示检查入口，真实模型模式展示接口配置表单。
+- 检查、生成、导入导出和错误通过顶部消息或弹窗反馈。
+
+![案例逐题作答与评价](docs/screenshots/case-result-desktop.png)
+
+![模板写作](docs/screenshots/essay-template-desktop.png)
+
+## 在线使用
+
+1. 打开 [在线体验](https://wushenghao666.github.io/soft-exam-ai/)，在「模型配置」检查本地演示，或配置自己的 AI 接口并测试连接。
+2. 进入「案例分析」或「论文训练」，选择题目来源并确认题目。
+3. 在作答页面编辑答案，进行批改或生成参考答案；案例通过左右按钮切换小题。
+4. 在「论文训练 → 模板写作」填写项目模板，选择论文题目并生成提纲或参考论文。
+5. 通过复制、导出保存题目、作答和生成结果。
 
 ## 快速开始
 
@@ -36,6 +55,14 @@ npm run dev
 ```
 
 通过终端显示的地址访问平台，默认地址为 `http://127.0.0.1:5173/`。本地演示可直接体验案例和论文训练流程。
+
+使用固定端口启动：
+
+```sh
+npm run dev -- --port 5174 --strictPort
+```
+
+访问 `http://127.0.0.1:5174/`。
 
 ```sh
 npm run typecheck
@@ -61,24 +88,22 @@ AI 请求由浏览器直接发送至用户配置的服务商。训练材料使�
 
 题目、答案、批改结果和参考论文支持复制及本地导出；项目模板支持 JSON 导入导出与 Markdown 导出。
 
-## 测试与演示录制
+## 测试
 
 ```sh
 # Windows 使用已安装的 Microsoft Edge
-npx playwright install ffmpeg
 npm run test:e2e
 
 # Linux / CI 浏览器环境
 npx playwright install --with-deps chromium
-
-# 最终验收确认后，启动开发服务并在另一终端运行录制
-npm run dev -- --port 5174
-npm run demo:record
+npm run test:e2e
 ```
 
 自动化测试覆盖案例、论文、模板、模型配置、导入导出、取消与异常处理，以及桌面、手机和深色主题。
 
-最终验收确认后，使用录制脚本生成 `docs/demo/soft-exam-ai-demo.webm`，包含实际浏览器操作与中文字幕。
+2026-12-14 发布前检查：类型检查、Lint、74 项单元与集成测试、34 项桌面与手机端流程、GitHub Pages 子路径生产构建均通过，依赖审计结果为 0 个漏洞。
+
+测试报告见 [本地测试报告](docs/TEST_REPORT.md)，页面截图位于 `docs/screenshots/`。演示操作路径与解说词见 [演示脚本](docs/DEMO_SCRIPT.md)。
 
 ## 静态部署
 
@@ -92,7 +117,13 @@ npm run build
 Remove-Item Env:VITE_BASE_PATH
 ```
 
-路由采用 HashRouter，支持子页面刷新。GitHub Pages 通过 `.github/workflows/pages.yml` 手动发布；其他平台配置见 [部署手册](docs/DEPLOYMENT.md)。
+路由采用 HashRouter，支持子页面刷新。GitHub Pages 通过 `.github/workflows/pages.yml` 手动发布：
+
+```sh
+gh workflow run pages.yml --repo wushenghao666/soft-exam-ai --ref main
+```
+
+工作流完成后访问 [在线体验](https://wushenghao666.github.io/soft-exam-ai/)。其他平台配置见 [部署手册](docs/DEPLOYMENT.md)。
 
 ## 架构与文档
 
