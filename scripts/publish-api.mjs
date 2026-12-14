@@ -24,6 +24,7 @@ const request = (method, path, payload) =>
     child.stdout.on('data', (chunk) => out.push(chunk));
     child.stderr.on('data', (chunk) => err.push(chunk));
     child.on('error', reject);
+    child.stdin.on('error', reject);
     child.on('close', (code) => {
       if (code) reject(new Error(Buffer.concat(err).toString().slice(0, 1000)));
       else resolve(JSON.parse(Buffer.concat(out).toString()));
